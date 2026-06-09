@@ -1,0 +1,61 @@
+title: Housing Market Valuation
+summary: >
+  Each Ames sale becomes one fact_events row. Neighborhood maps to dim_location.city
+  for bar, treemap, and drill-down charts.
+layers:
+  - name: "Layer 1 — Raw source"
+    description: AmesHousing2.csv
+    mermaid: |
+      erDiagram
+          ames_sales {
+              text neighborhood
+              float sale_price
+              float gr_liv_area
+              int overall_qual
+              text bldg_type
+              text sale_condition
+              int yr_sold
+              int mo_sold
+          }
+  - name: "Layer 2 — Analytics warehouse (star schema)"
+    description: analytics.db
+    mermaid: |
+      erDiagram
+          dim_date ||--o{ fact_events : "date_id"
+          dim_location ||--o{ fact_events : "location_id"
+          dim_date {
+              int date_id PK
+              text date
+              int year
+              int month
+          }
+          dim_location {
+              int location_id PK
+              text city
+              text state
+              text region
+          }
+          fact_events {
+              int event_id PK
+              text case_key
+              int date_id FK
+              int location_id FK
+              text category
+              text department
+              real metric_1
+              real metric_2
+              real metric_3
+          }
+entities:
+  - table: fact_events
+    type: Fact
+    feeds_charts: "Neighborhood bar/treemap, price trend, quality heatmap, area scatter"
+    keys: "metric_1=sale_price, metric_2=living area, metric_3=overall qual; category=bldg type"
+  - table: dim_location
+    type: Dimension
+    feeds_charts: Neighborhood bar, treemap, city drill-down
+    keys: "city ← Neighborhood, state=IA"
+  - table: dim_date
+    type: Dimension
+    feeds_charts: Monthly price trend
+    keys: Built from Yr Sold + Mo Sold

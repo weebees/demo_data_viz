@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Analytics Pipeline{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <h1>Analytics Pipeline</h1>
+  <p class="lead">Click each step to see what happens in the cloud analytics stack (Level 1 simulation).</p>
+</section>
+
+<div class="pipeline-layout">
+  <nav class="pipeline-nav">
+    {% for step in steps %}
+    <a href="#{{ step.id }}" class="pipeline-link">{{ loop.index }}. {{ step.title }}</a>
+    {% endfor %}
+  </nav>
+  <div class="pipeline-detail">
+    {% for step in steps %}
+    <article id="{{ step.id }}" class="pipeline-step card">
+      <h2>{{ step.title }}</h2>
+      <p class="folder-tag">{{ step.folder }}</p>
+      <p>{{ step.description }}</p>
+      <pre class="code-sample">{{ step.example }}</pre>
+    </article>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

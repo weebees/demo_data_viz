@@ -1,0 +1,28 @@
+title: Labor Market Pulse
+business_problem: >
+  HR and strategy leaders track whether job openings and unemployment are moving
+  together or signaling a tightening or loosening labor market.
+stakeholders:
+  - HR — hiring plan calibration
+  - Finance — wage inflation forecasting
+  - Executive Leadership — macro scenario planning
+  - Operations — capacity and outsourcing decisions
+analytics_questions:
+  - Are job openings rising or falling year over year?
+  - How does unemployment trend relative to openings?
+  - Which months show seasonal hiring spikes?
+  - Is the current month an outlier vs history?
+business_decisions:
+  - Accelerate or freeze hiring based on tightness signals
+  - Adjust compensation bands when openings outpace unemployment drops
+  - Front-load recruiting before historically hot months
+  - Brief the board with dual-metric trend charts
+data_engineering: >
+  JOLTS openings (JTU510000000000000JOL.csv) are unpivoted to monthly rows and joined
+  with UNRATE unemployment by year-month in fact_events (metric_1=openings, metric_2=unemployment).
+cloud_architecture: >
+  Two macro CSV sources conformed on dim_date; national grain stored in dim_location
+  as United States. API serves dual-axis line and Beveridge-style scatter charts.
+visualization_purpose: >
+  Bars for annual comparison; dual lines for macro trends; heatmaps for seasonality;
+  scatter for equilibrium shifts; treemap for year share; Sankey for conceptual flow.

@@ -1,0 +1,30 @@
+title: Talent Market Intelligence
+business_problem: >
+  Executives at a hiring intelligence firm need a live view of job posting volume,
+  remote hiring patterns, and metro-level salaries—not ad hoc spreadsheets.
+stakeholders:
+  - Operations — workforce planning and recruiter allocation
+  - Finance — compensation benchmarking and budget forecasting
+  - Marketing — employer brand and channel mix
+  - Executive Leadership — market expansion decisions
+analytics_questions:
+  - Which states contribute the most active postings?
+  - Is California hiring accelerating or cooling month over month?
+  - Where do remote-friendly tech roles concentrate?
+  - Which companies combine high volume with above-market salaries?
+business_decisions:
+  - Reallocate recruiting spend toward high-growth metros
+  - Adjust remote-work policy based on occupation heatmaps
+  - Benchmark offers against competitors in the salary scatter plot
+  - Prioritize domains with strong remote-to-hire conversion paths
+data_engineering: >
+  Raw job posting extracts land in data/raw/ (case_study_cloud_analytics.sql).
+  ETL normalizes companies, locations, and industries, then loads fact_events with
+  posting counts and normalized salary metrics aligned to dim_date and dim_location.
+cloud_architecture: >
+  Level 1 simulation — raw SQL in the lake layer, Python ETL scripts as the engineering
+  tier, SQLite warehouse as Redshift/BigQuery stand-in, Flask API as the semantic layer.
+visualization_purpose: >
+  Bar charts rank markets; line charts show momentum; heatmaps expose two-way patterns;
+  maps ground decisions geographically; Sankey diagrams show hiring funnels; scatter and
+  treemap charts highlight competitive salary and volume dynamics.

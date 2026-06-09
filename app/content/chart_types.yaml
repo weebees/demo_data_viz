@@ -1,0 +1,121 @@
+intro: |
+  This application uses seven Plotly chart families across five live case studies.
+  Each dashboard applies the same visual toolkit to a different domain so you can
+  compare when a chart type fits—not just how to build it.
+
+types:
+  - name: Bar Chart
+    order: 1
+    when_to_use: |
+      Use when comparing discrete categories or ranked groups. Bars encode magnitude
+      on a common baseline, making it easy to spot leaders, laggards, and gaps.
+    best_for:
+      - Comparing states, regions, hours, or product segments
+      - Ranking top-N contributors (neighborhoods, companies, years)
+      - Side-by-side segment comparison (smoker vs non-smoker premiums)
+    avoid_when:
+      - Showing change over continuous time (prefer a line chart)
+      - Displaying part-to-whole composition with many slices (prefer treemap)
+      - More than ~15 categories without grouping or horizontal layout
+    data_shape: One categorical dimension + one numeric measure (aggregated).
+    demo_cases: [talent_market, bike_share, insurance, labor_market, housing]
+
+  - name: Line Chart
+    order: 2
+    when_to_use: |
+      Use when the primary question is *trend* or *momentum* over an ordered
+      dimension—usually time. Lines connect observations so viewers read direction,
+      seasonality, and inflection points.
+    best_for:
+      - Daily, monthly, or yearly KPI trends
+      - Comparing two related time series (dual-axis when units differ)
+      - Forecast overlays and period-over-period monitoring
+    avoid_when:
+      - Categories have no natural order (use bar chart)
+      - Only a handful of time points (bars may be clearer)
+      - Emphasizing part-to-whole at a single point in time
+    data_shape: Ordered dimension (date, period) + one or more numeric series.
+    demo_cases: [talent_market, bike_share, labor_market, housing]
+
+  - name: Heatmap
+    order: 3
+    when_to_use: |
+      Use when two categorical (or binned) dimensions interact and cell density
+      matters. Color intensity reveals hotspots, gaps, and cross-segment patterns
+      that are hard to see in separate bar charts.
+    best_for:
+      - Hour × weekday demand surfaces
+      - Age band × risk segment pricing grids
+      - Year × month seasonality matrices
+    avoid_when:
+      - Only one dimension drives the story
+      - Precise numeric comparison between distant cells is critical (add labels)
+      - Too many empty or sparse cells (re-bin or filter)
+    data_shape: Two dimensions + aggregated value mapped to color scale.
+    demo_cases: [talent_market, bike_share, insurance, labor_market, housing]
+
+  - name: Scatter Plot
+    order: 4
+    when_to_use: |
+      Use when exploring relationships between two continuous variables, outliers,
+      clusters, or correlation. Each point is an observation or aggregated unit.
+    best_for:
+      - Correlation and regression diagnostics (area vs price, age vs BMI)
+      - Macro scatter (openings vs unemployment by month)
+      - Bubble charts when a third variable encodes size
+    avoid_when:
+      - Variables are purely categorical (use bar or heatmap)
+      - Overplotting hides structure without transparency or sampling
+      - Audience needs exact ranked comparisons (bar chart is clearer)
+    data_shape: Two numeric axes; optional size/color for third/fourth variables.
+    demo_cases: [talent_market, bike_share, insurance, labor_market, housing]
+
+  - name: Map
+    order: 5
+    when_to_use: |
+      Use when geography is part of the analytic question—where concentration,
+      disparity, or coverage occurs. Maps provide instant spatial context even when
+      the underlying data is aggregated to regions or metros.
+    best_for:
+      - State/metro posting intensity or pricing disparity
+      - Service-area framing for single-city operations
+      - Choropleth or bubble layers on lat/lon or state centroids
+    avoid_when:
+      - Location is irrelevant to the decision
+      - Values differ mainly by rank, not geography (bar chart suffices)
+      - Small-N geographies where map area distorts perception
+    data_shape: Geographic key (state, lat/lon, metro) + numeric measure.
+    demo_cases: [talent_market, bike_share, insurance, labor_market, housing]
+
+  - name: Sankey Diagram
+    order: 6
+    when_to_use: |
+      Use when showing *flow* or *stage-to-stage* movement through a process.
+      Link width represents volume moving from source nodes to target nodes across
+      two or more steps.
+    best_for:
+      - Multi-step funnels (domain → policy → occupation)
+      - Portfolio or policy flow between segments
+      - Executive storytelling that links macro stages to outcomes
+    avoid_when:
+      - Flows are not well defined or sums do not reconcile
+      - A simple two-category split is enough (stacked bar works)
+      - Too many crossing links reduce readability
+    data_shape: Named stages (nodes) + directed flows with numeric weights.
+    demo_cases: [talent_market, bike_share, insurance, labor_market, housing]
+
+  - name: Treemap
+    order: 7
+    when_to_use: |
+      Use for hierarchical or flat part-to-whole composition. Rectangle area shows
+      share of total, helping audiences see concentration and long-tail structure.
+    best_for:
+      - Market share by company, neighborhood, region, or year
+      - Portfolio concentration and revenue mix
+      - Single-level share when pie charts would have too many slices
+    avoid_when:
+      - Exact comparison of similar-sized tiles is required (use bar chart)
+      - Hierarchy depth exceeds two levels without drill-down
+      - Trend over time is the main question
+    data_shape: Category labels + numeric size; optional parent for hierarchy.
+    demo_cases: [talent_market, bike_share, insurance, labor_market, housing]

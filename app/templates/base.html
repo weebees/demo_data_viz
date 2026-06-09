@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Cloud Analytics Demo{% endblock %} | AD688</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="{{ url_for('home.index') }}">Cloud Analytics → Visualization</a>
+      <nav>
+        <a href="{{ url_for('home.index') }}">Home</a>
+        <a href="{{ url_for('pipeline.pipeline') }}">Pipeline</a>
+        <a href="{{ url_for('cases.cases') }}">Case Studies</a>
+        <a href="{{ url_for('chart_guide.chart_guide_page') }}">Chart Guide</a>
+        <a href="{{ url_for('bad_charts.bad_charts_page') }}">Look at These Charts</a>
+        <a href="{{ url_for('visual_literacy.visual_literacy_page') }}">Visual Literacy</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="container">AD688 Web Analytics — Cloud Analytics Demo</div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

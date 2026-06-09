@@ -1,0 +1,28 @@
+title: Insurance Pricing Analytics
+business_problem: >
+  Actuarial and product teams must explain what drives annual medical charges across
+  regions, ages, and smoker segments to set fair premiums.
+stakeholders:
+  - Finance — loss ratios and pricing adequacy
+  - Actuarial — risk segmentation
+  - Marketing — product positioning by region
+  - Executive Leadership — portfolio profitability
+analytics_questions:
+  - Which regions have the highest average charges?
+  - How much premium lift comes from smoking status?
+  - How do age and BMI relate to cost outcomes?
+  - Where is charge concentration highest?
+business_decisions:
+  - Adjust regional rate tables
+  - Validate smoker surcharges against claims experience
+  - Flag outlier clusters for underwriting review
+  - Rebalance portfolio mix across regions
+data_engineering: >
+  insurance.csv records are loaded into fact_events with charges as metric_1, age as
+  metric_2, and BMI stored in attrs_json. Regions map to dim_location.
+cloud_architecture: >
+  Static CSV source → ETL → SQLite mart → Flask API returns filtered aggregations
+  for bar, heatmap, scatter, choropleth, Sankey, and treemap views.
+visualization_purpose: >
+  Bars compare segments; heatmaps show age×smoker interactions; scatter reveals
+  continuous risk factors; maps show geographic pricing; treemap shows concentration.

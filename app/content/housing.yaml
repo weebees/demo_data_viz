@@ -1,0 +1,28 @@
+title: Housing Market Valuation
+business_problem: >
+  Investors and appraisers need to understand how neighborhood, quality, and living
+  area drive sale prices in the Ames housing market.
+stakeholders:
+  - Finance — investment returns and portfolio risk
+  - Operations — renovation ROI prioritization
+  - Real Estate — pricing and listing strategy
+  - Executive Leadership — market entry/exit timing
+analytics_questions:
+  - Which neighborhoods command the highest average prices?
+  - Is the market trending up or down over sale months?
+  - How does overall quality interact with building type?
+  - What is the relationship between square footage and price?
+business_decisions:
+  - Target acquisitions in undervalued neighborhoods
+  - Renovate toward quality tiers with best price lift
+  - Time listings using monthly trend lines
+  - Flag overpriced listings above the area-price scatter band
+data_engineering: >
+  AmesHousing2.csv sale records load into fact_events with SalePrice as metric_1,
+  Gr Liv Area as metric_2, Overall Qual as metric_3; neighborhood maps to dim_location.city.
+cloud_architecture: >
+  Property CSV → ETL with neighborhood dimension → SQLite → dashboard aggregations
+  by neighborhood, month, quality, and building type.
+visualization_purpose: >
+  Bars rank neighborhoods; lines show price momentum; heatmaps cross quality and type;
+  scatter shows hedonic size-price relationship; treemap shows value concentration.

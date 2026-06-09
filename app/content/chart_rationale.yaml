@@ -1,0 +1,114 @@
+talent_market:
+  bar_states:
+    rationale: Compare categorical contributors quickly; executives scan rank order to prioritize markets.
+    decision: Reallocate recruiting spend toward high-volume states.
+  line_ca_trend:
+    rationale: Track momentum over time; spot acceleration or cooling in key markets.
+    decision: Adjust hiring targets if CA postings are decelerating.
+  heatmap_remote_occ:
+    rationale: Reveal two-way patterns—where remote hiring concentrates by function.
+    decision: Target remote-friendly roles in high-density cells.
+  map_metros:
+    rationale: Geographic context helps operations leaders see spatial concentration at a glance.
+    decision: Open regional sourcing hubs where bubbles cluster.
+  sankey_flow:
+    rationale: Show multi-stage paths—how domains funnel into remote policies and job families.
+    decision: Streamline domains with low conversion to remote tech roles.
+  scatter_salary_vol:
+    rationale: Correlate compensation with hiring intensity; outliers signal competitive threats.
+    decision: Benchmark offers against high-volume, high-salary competitors.
+  treemap_companies:
+    rationale: Part-to-whole view of market share—who dominates active hiring.
+    decision: Monitor top competitors expanding share quarter over quarter.
+
+bike_share:
+  bar_hour:
+    rationale: Identify peak windows for staffing and rebalancing fleets.
+    decision: Add bikes at morning and evening commute peaks.
+  line_daily:
+    rationale: Monitor demand momentum and seasonality effects.
+    decision: Plan maintenance during low-demand weeks.
+  heatmap_hour_dow:
+    rationale: Two-dimensional demand surface for operations scheduling.
+    decision: Staff support teams for weekday 7–9 AM hotspots.
+  scatter_season:
+    rationale: Compare seasonal segments; bubble size emphasizes volume.
+    decision: Promote memberships before summer surge.
+  sankey_users:
+    rationale: Visualize how rider types contribute to seasonal volume.
+    decision: Convert casual riders shown in high-volume seasons.
+  treemap_season:
+    rationale: Part-to-whole view of seasonal contribution.
+    decision: Allocate fleet inventory proportional to seasonal share.
+  map_dc:
+    rationale: Anchor geographic context—even single-city ops benefit from map framing.
+    decision: Evaluate station expansion within the DC metro.
+
+insurance:
+  bar_region:
+    rationale: Compare cost levels across segments for pricing strategy.
+    decision: Adjust regional rate tables where averages exceed targets.
+  bar_smoker:
+    rationale: Quantify risk surcharge effectiveness.
+    decision: Validate smoker pricing against loss ratios.
+  heatmap_age:
+    rationale: Reveal interaction effects between age and smoking status.
+    decision: Refine underwriting rules for high-cost cells.
+  scatter_bmi:
+    rationale: Explore continuous risk factors; size encodes cost outcome.
+    decision: Flag outlier clusters for manual review.
+  map_states:
+    rationale: Choropleth maps communicate geographic pricing disparities instantly.
+    decision: Harmonize cross-state pricing where justified by risk.
+  sankey_policy:
+    rationale: Show how risk segments flow into regional portfolios.
+    decision: Balance portfolio mix to reduce concentration risk.
+  treemap_region:
+    rationale: Hierarchical view of revenue concentration by region.
+    decision: Investigate regions dominating total charge volume.
+
+labor_market:
+  bar_year:
+    rationale: Year-over-year comparison of labor demand strength.
+    decision: Adjust workforce planning to multi-year demand cycles.
+  line_dual:
+    rationale: Dual-axis trend reveals labor market tightness (Beveridge curve proxy).
+    decision: Signal HR when openings rise while unemployment falls.
+  heatmap_ym:
+    rationale: Seasonal hiring patterns visible across calendar grid.
+    decision: Front-load recruiting before historically hot months.
+  scatter_beveridge:
+    rationale: Each point is a month—correlation shows labor market equilibrium shifts.
+    decision: Brief executives when scatter drifts from historical band.
+  map_us:
+    rationale: Macro indicators are national—map frames geographic scope of analysis.
+    decision: Drill to regional data in extended versions of this dashboard.
+  sankey_labor:
+    rationale: Conceptual flow from economy to hiring outcomes.
+    decision: Use in executive briefings to explain macro-to-HR linkage.
+  treemap_year:
+    rationale: Show which years dominate cumulative opening volume.
+    decision: Contextualize current year against historical share.
+
+housing:
+  bar_nbhd:
+    rationale: Rank neighborhoods for investment and appraisal benchmarks.
+    decision: Prioritize acquisitions in undervalued neighborhoods.
+  line_price:
+    rationale: Track market momentum for timing buy/sell decisions.
+    decision: Delay listings if trend shows softening.
+  heatmap_qual:
+    rationale: Cross quality grades with building types to find premium cells.
+    decision: Renovate to quality tiers with highest price lift.
+  scatter_area:
+    rationale: Classic hedonic relationship—size explains much of price variance.
+    decision: Flag listings above trend line as overpriced.
+  map_ames:
+    rationale: Geographic anchor for a neighborhood-level market study.
+    decision: Compare Ames trends to regional Midwest benchmarks.
+  sankey_buyer:
+    rationale: Illustrate conversion drop-off through the purchase funnel.
+    decision: Reduce friction at stages with largest attrition.
+  treemap_nbhd:
+    rationale: Part-to-whole view of total sale value concentration.
+    decision: Focus redevelopment where value concentration is highest.

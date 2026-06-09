@@ -1,0 +1,125 @@
+intro: |
+  Each example below is a chart you might see on a real analytics dashboard — but
+  something is deliberately wrong. Read what the chart is supposed to communicate,
+  review the plot, then compare the issues listed with the guidance in the Chart Guide.
+
+examples:
+  - id: truncated_bar
+    title: Postings by state
+    chart_type: Bar Chart
+    purpose: |
+      Compare total job postings across states so recruiting leaders can rank markets
+      and allocate budget. Differences should reflect actual volume, not axis tricks.
+    mistakes:
+      - Y-axis starts at 800 instead of zero — small gaps look like massive swings.
+      - Bars are in random order, not ranked, so scanning for leaders is slow.
+      - Rainbow bar colors suggest categories where there is no color meaning.
+      - No value labels — viewers must guess magnitudes from a compressed scale.
+    fixes:
+      - Start the count axis at zero for bar charts of totals.
+      - Sort bars descending (or alphabetically with a clear rule).
+      - Use one hue; highlight only the state under discussion.
+      - Add data labels or a table for exact counts when decisions depend on them.
+
+  - id: line_for_categories
+    title: Average salary by department
+    chart_type: Line Chart
+    purpose: |
+      Show how average compensation differs across departments to support pay equity
+      reviews and budget planning. Each department is a separate category — not a time step.
+    mistakes:
+      - Categories are connected with lines, implying continuity or a time sequence that does not exist.
+      - Slopes between departments are meaningless (e.g. Engineering → Sales is not a trend).
+      - Area fill under the line suggests cumulative volume, which is incorrect for averages.
+      - X-axis labels are angled and crowded — readability suffers.
+    fixes:
+      - Use a bar chart (or dot plot) for unordered categories.
+      - Reserve line charts for ordered dimensions — usually time.
+      - Remove area fill unless showing cumulative totals over time.
+      - Keep category labels horizontal; reduce categories or use horizontal bars.
+
+  - id: pie_overload
+    title: Ride share by hour of day
+    chart_type: Pie Chart
+    purpose: |
+      Help bike-share operators see which hours contribute most to daily ride volume
+      so they can staff rebalancing teams at peak windows.
+    mistakes:
+      - Twelve slices are too many — humans cannot compare thin wedges accurately.
+      - Exploded slices draw attention to arbitrary hours, not the largest shares.
+      - Similar-sized wedges (e.g. 7% vs 9%) look identical in angle.
+      - No sorted order; the eye hunts for the biggest slice without a clear anchor.
+    fixes:
+      - Prefer a bar chart sorted by hour or a heatmap (hour × weekday).
+      - If using pie, limit to top 4–5 segments plus an Other bucket.
+      - Never explode slices unless showing a single selected segment.
+      - Always label percentages on slices or provide a sorted legend.
+
+  - id: dual_axis_mislead
+    title: Job openings vs unemployment rate
+    chart_type: Line Chart
+    purpose: |
+      Track labor market tightness by comparing job openings (JOLTS) and unemployment
+      (UNRATE) over the same months. Viewers should judge whether the series move
+      together or diverge — not be tricked by scale choices.
+    mistakes:
+      - Dual Y-axes are scaled so the lines look almost perfectly synchronized.
+      - Different units (thousands vs percent) are not clearly labeled on each axis.
+      - Shared gridlines imply comparable scale when the metrics are not commensurate.
+      - No annotation that correlation is visual, not statistical, on this chart alone.
+    fixes:
+      - Use side-by-side panels (small multiples) with independent but honest scales.
+      - If dual axis is required, choose ranges that do not artificially align lines.
+      - Label both axes with units (K openings, % unemployed).
+      - Add a scatter plot (openings vs unemployment) for true relationship analysis.
+
+  - id: heatmap_rainbow
+    title: Remote type × occupation postings
+    chart_type: Heatmap
+    purpose: |
+      Reveal where remote hiring concentrates by occupation group so talent teams
+      can target high-density cells for sourcing campaigns.
+    mistakes:
+      - Rainbow (Jet) palette is not perceptually uniform — yellow bands look hot without proportional meaning.
+      - One outlier cell dominates the color scale; other differences vanish.
+      - No colorbar title — viewers cannot tell if cells are counts or percentages.
+      - Row/column labels truncate, hiding occupation names.
+    fixes:
+      - Use sequential palettes (Blues, Viridis) or diverging scales when appropriate.
+      - Cap outliers, log-transform, or use percentile scaling for skewed counts.
+      - Label the colorbar (Posting count) and show cell values on hover or in-table.
+      - Widen the chart or abbreviate with a lookup table for long labels.
+
+  - id: scatter_opaque
+    title: Insurance charges vs age
+    chart_type: Scatter Plot
+    purpose: |
+      Explore how medical charges relate to patient age for underwriting and pricing.
+      Clusters, outliers, and density should be visible at a glance.
+    mistakes:
+      - Points are fully opaque — thousands of overlaps hide where most policies sit.
+      - A single bright color gives no encoding for smoker status or region.
+      - Axes start at zero for charges, compressing the cloud and hiding structure.
+      - A misleading linear trend line is fit across heterogeneous groups.
+    fixes:
+      - Use alpha transparency (0.2–0.5) or hexbin/2D density for large N.
+      - Color by segment (smoker, region) or use faceted small multiples.
+      - Choose axis ranges that show the bulk of data; note outliers in annotations.
+      - Fit trends within segments, not on the entire mixed population.
+
+  - id: map_wrong_size
+    title: Metro posting intensity
+    chart_type: Map
+    purpose: |
+      Show which metros have the highest job posting volume so expansion teams
+      can prioritize cities for on-site recruiting events.
+    mistakes:
+      - Bubble sizes are identical even though posting counts differ by 3×.
+      - Bubble area is not proportional to value (size encodes nothing useful).
+      - Map projection centers on one coast — western metros are visually de-emphasized.
+      - No legend linking circle size to posting count.
+    fixes:
+      - Size bubbles by sqrt-scaled area proportional to count (Plotly sizeref pattern).
+      - Include a size legend with reference values (e.g. 100, 500, 1000 postings).
+      - Use a balanced projection and consider a bar chart companion for exact ranks.
+      - Label top metros directly when count is small enough to avoid clutter.

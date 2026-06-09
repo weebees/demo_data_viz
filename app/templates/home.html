@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Cloud Analytics to Data Visualization</h1>
+  <p class="lead">
+    Explore how raw operational data flows through cloud storage, engineering, analytics,
+    and executive dashboards to support business decisions.
+  </p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="{{ url_for('cases.cases') }}">Explore Case Studies</a>
+    <a class="btn btn-secondary" href="{{ url_for('pipeline.pipeline') }}">View Pipeline</a>
+    <a class="btn btn-secondary" href="{{ url_for('visual_literacy.visual_literacy_page') }}">Visual Literacy</a>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Analytics Lifecycle</h2>
+  <div class="lifecycle">
+    {% for step in pipeline_steps %}
+    <a class="lifecycle-step" href="{{ url_for('pipeline.pipeline') }}#{{ step.id }}">
+      <span class="step-num">{{ loop.index }}</span>
+      <span class="step-title">{{ step.title }}</span>
+    </a>
+    {% if not loop.last %}<span class="lifecycle-arrow">→</span>{% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>Live Case Studies</h2>
+  <div class="case-grid">
+    {% for case in cases %}
+    <a class="case-card" href="{{ url_for('dashboard.dashboard', case_key=case.key) }}">
+      <h3>{{ case.title }}</h3>
+      <p>{{ case.subtitle }}</p>
+      <span class="badge badge-live">Live</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

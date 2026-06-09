@@ -1,0 +1,28 @@
+title: Bike Share Utilization
+business_problem: >
+  Capital Bikeshare operations teams need to understand peak demand hours and seasonal
+  patterns to optimize fleet rebalancing and staffing.
+stakeholders:
+  - Operations — fleet deployment and station rebalancing
+  - Finance — membership vs casual revenue mix
+  - City Planning — infrastructure and lane investments
+  - Executive Leadership — service expansion decisions
+analytics_questions:
+  - Which hours see the highest ride volume?
+  - How does weekday vs weekend demand differ?
+  - What share of trips are casual vs registered users?
+  - Which seasons drive the most utilization?
+business_decisions:
+  - Add capacity during commute peak windows
+  - Promote memberships before summer surge
+  - Schedule maintenance in low-demand weeks
+  - Expand stations near persistent hotspots
+data_engineering: >
+  Hourly trip records from capital-bike-sharing-hour.csv are sampled and loaded into
+  fact_events with ride count metrics and hour/season attributes in attrs_json.
+cloud_architecture: >
+  CSV lands in ../data/ (lake). etl/02_bike_share.py transforms to star schema.
+  Dashboard queries aggregate by hour, date, and season from the warehouse.
+visualization_purpose: >
+  Bar charts for hourly peaks; line charts for trends; heatmaps for hour×weekday grids;
+  maps anchor the DC service area; Sankey and treemap show user-type and seasonal flows.

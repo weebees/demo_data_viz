@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Chart Guide{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <h1>Chart Guide</h1>
+  {% if guide.intro %}
+  <p class="lead">{{ guide.intro }}</p>
+  {% endif %}
+  <p class="muted">
+    {{ guide.chart_count }} charts across {{ guide.case_sections | length }} live case studies ·
+    {{ guide.type_count }} chart families
+  </p>
+</section>
+
+<section class="card">
+  <h2>When to use each chart type</h2>
+  <div class="chart-type-grid">
+    {% for t in guide.all_types | default([]) %}
+    <section class="chart-type-card" id="type-{{ loop.index }}">
+      <h3><span class="chart-type-pill">{{ t.name }}</span></h3>
+      <p class="chart-type-when">{{ t.when_to_use | trim }}</p>
+      <div class="chart-type-lists">
+        <div>
+          <span class="cell-label">Best for</span>
+          <ul>
+            {% for item in t.best_for | default([]) %}
+            <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div>
+          <span class="cell-label">Avoid when</span>
+          <ul>
+            {% for item in t.avoid_when | default([]) %}
+            <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      {% if t.data_shape %}
+      <p class="muted small"><strong>Data shape:</strong> {{ t.data_shape }}</p>
+      {% endif %}
+    </section>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>Charts by case study</h2>
+  <p class="muted small">Each plot is live on its case dashboard. Open the dashboard to interact with filters and drill-down.</p>
+
+  {% for section in guide.case_sections | default([]) %}
+  <section class="chart-guide-case" id="case-{{ section.case_key }}">
+    <header class="chart-guide-case-header">
+      <div>
+        <h3>{{ section.case_title }}</h3>
+        {% if section.case_subtitle %}
+        <p class="muted small">{{ section.case_subtitle }}</p>
+        {% endif %}
+      </div>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('dashboard.dashboard', case_key=section.case_key) }}">
+        Open dashboard →
+      </a>
+    </header>
+    <div class="chart-guide-list">
+      {% for chart in section.charts | default([]) %}
+      <article class="chart-guide-card">
+        <header class="chart-guide-card-header">
+          <div>
+            <span class="chart-type-pill">{{ chart.chart_type }}</span>
+            <h4>{{ chart.title }}</h4>
+          </div>
+          <a
+            class="btn-link"
+            href="{{ url_for('dashboard.dashboard', case_key=section.case_key) }}#chart-{{ chart.chart_id }}"
+          >View on dashboard →</a>
+        </header>
+        {% if chart.rationale %}
+        <p><strong>Why this chart:</strong> {{ chart.rationale }}</p>
+        {% endif %}
+        {% if chart.decision %}
+        <p class="chart-guide-decision"><strong>Decision it supports:</strong> {{ chart.decision }}</p>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</section>
+
+<section class="card">
+  <h2>Full catalog</h2>
+  <div class="table-wrap">
+    <table class="lineage-table">
+      <thead>
+        <tr>
+          <th>Case study</th>
+          <th>Chart</th>
+          <th>Type</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in guide.all_demo_charts | default([]) %}
+        <tr>
+          <td>{{ row.case_title }}</td>
+          <td>{{ row.title }}</td>
+          <td><span class="chart-type-pill">{{ row.chart_type }}</span></td>
+          <td>
+            <a
+              class="btn-link"
+              href="{{ url_for('dashboard.dashboard', case_key=row.case_key) }}#chart-{{ row.chart_id }}"
+            >View →</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

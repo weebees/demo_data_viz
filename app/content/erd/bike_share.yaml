@@ -1,0 +1,60 @@
+title: Bike Share Utilization
+summary: >
+  Hourly trip CSV rows land in fact_events with season as category and ride
+  counts in metric columns. dim_date supports daily trend charts.
+layers:
+  - name: "Layer 1 — Raw source"
+    description: capital-bike-sharing-hour.csv (sampled in ETL).
+    mermaid: |
+      erDiagram
+          hourly_trips {
+              date dteday
+              int hr
+              int season
+              int casual
+              int registered
+              int cnt
+              float temp
+          }
+  - name: "Layer 2 — Analytics warehouse (star schema)"
+    description: Standard conformed model in analytics.db.
+    mermaid: |
+      erDiagram
+          dim_date ||--o{ fact_events : "date_id"
+          dim_location ||--o{ fact_events : "location_id"
+          dim_date {
+              int date_id PK
+              text date
+              int year
+              int month
+          }
+          dim_location {
+              int location_id PK
+              text city
+              text state
+              text region
+          }
+          fact_events {
+              int event_id PK
+              text case_key
+              int date_id FK
+              int location_id FK
+              text category
+              real metric_1
+              real metric_2
+              real metric_3
+              text attrs_json
+          }
+entities:
+  - table: fact_events
+    type: Fact
+    feeds_charts: "Bar by hour, daily line, hour×weekday heatmap, season scatter/treemap"
+    keys: "metric_1=cnt, metric_2=casual, metric_3=registered; attrs_json.hour"
+  - table: dim_date
+    type: Dimension
+    feeds_charts: Daily trend line, weekday derivation
+    keys: date_id from dteday
+  - table: dim_location
+    type: Dimension
+    feeds_charts: DC service-area map anchor
+    keys: "city=Washington, state=DC"

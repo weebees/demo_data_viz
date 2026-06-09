@@ -1,0 +1,66 @@
+title: Labor Market Pulse
+summary: >
+  JOLTS openings and UNRATE unemployment are conformed to monthly grain on
+  dim_date. Both metrics live on the same fact_events rows for dual-axis charts.
+layers:
+  - name: "Layer 1 — Raw sources"
+    description: JTU510000000000000JOL.csv + UNRATE.csv
+    mermaid: |
+      erDiagram
+          jolts_wide {
+              int year PK
+              float jan
+              float feb
+              float mar
+              float apr
+              float may
+              float jun
+              float jul
+              float aug
+              float sep
+              float oct
+              float nov
+              float dec
+          }
+          unrate_monthly {
+              date observation_date PK
+              float UNRATE
+          }
+  - name: "Layer 2 — Analytics warehouse (star schema)"
+    description: Unpivoted monthly facts in analytics.db
+    mermaid: |
+      erDiagram
+          dim_date ||--o{ fact_events : "date_id"
+          dim_location ||--o{ fact_events : "location_id"
+          dim_date {
+              int date_id PK
+              text date
+              int year
+              int month
+          }
+          dim_location {
+              int location_id PK
+              text country
+              text city
+          }
+          fact_events {
+              int event_id PK
+              text case_key
+              int date_id FK
+              int location_id FK
+              real metric_1
+              real metric_2
+          }
+entities:
+  - table: fact_events
+    type: Fact
+    feeds_charts: "Annual bar, dual line, year×month heatmap, Beveridge scatter"
+    keys: "metric_1=job openings (K), metric_2=unemployment %"
+  - table: dim_date
+    type: Dimension
+    feeds_charts: All time-series and heatmap axes
+    keys: Conformed year-month from both CSV sources
+  - table: dim_location
+    type: Dimension
+    feeds_charts: National scope map
+    keys: "city=National, country=US"

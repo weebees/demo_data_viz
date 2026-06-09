@@ -1,0 +1,144 @@
+case_key: talent_market
+raw_source:
+  path: ../data/case_study_cloud_analytics.sql
+  layer: Cloud Data Lake (raw)
+  tables:
+    - job_postings
+    - locations
+    - companies
+    - industries
+etl:
+  script: etl/01_talent_market.py
+  layer: ETL / ELT
+  steps:
+    - Execute staging SQL (companies, locations, job_postings)
+    - Upsert dim_date and dim_location from posting dates and states
+    - Load fact_events with metric_1=count, metric_2=salary
+warehouse:
+  path: data/warehouse/analytics.db
+  layer: Data Warehouse
+  tables:
+    - job_postings
+    - locations
+    - companies
+    - industries
+    - dim_date
+    - dim_location
+    - fact_events
+
+kpis:
+  - id: total_postings
+    label: Total Postings
+    raw_columns: [job_postings.job_id]
+    warehouse_tables: [job_postings]
+    metrics: [COUNT(*)]
+  - id: avg_salary
+    label: Avg Salary
+    raw_columns: [job_postings.normalized_salary]
+    warehouse_tables: [job_postings]
+    metrics: [AVG(normalized_salary)]
+  - id: remote_share
+    label: Remote Share
+    raw_columns: [job_postings.remote_type_name]
+    warehouse_tables: [job_postings]
+    metrics: ["SUM(CASE remote) / COUNT(*)"]
+  - id: ca_postings
+    label: CA Postings
+    raw_columns: [locations.state_name]
+    warehouse_tables: [job_postings, locations]
+    metrics: [COUNT(*) WHERE state = California]
+
+visualizations:
+  - chart_id: bar_states
+    title: Postings by State
+    chart_type: Bar Chart
+    raw_tables: [job_postings, locations]
+    raw_columns: [locations.state_name, job_postings.job_id]
+    warehouse_tables: [job_postings, locations, industries]
+    warehouse_columns: [state_name, COUNT(*) AS cnt]
+    etl_note: State joins via location_id FK in staging SQL
+    sample_sql: |
+      SELECT l.state_name, COUNT(*) AS cnt
+      FROM job_postings j
+      JOIN locations l ON j.location_id = l.location_id
+      GROUP BY l.state_name ORDER BY cnt DESC
+
+  - chart_id: line_ca_trend
+    title: California Posting Trend
+    chart_type: Line Chart
+    raw_tables: [job_postings, locations]
+    raw_columns: [job_postings.posted, locations.state_name]
+    warehouse_tables: [job_postings, locations]
+    warehouse_columns: [strftime('%Y-%m', posted), COUNT(*)]
+    etl_note: Posted dates parsed from TEXT ISO dates in raw SQL seed
+    sample_sql: |
+      SELECT strftime('%Y-%m', j.posted) AS ym, COUNT(*) AS cnt
+      FROM job_postings j
+      JOIN locations l ON j.location_id = l.location_id
+      WHERE l.state_name = 'California'
+      GROUP BY ym ORDER BY ym
+
+  - chart_id: heatmap_remote_occ
+    title: Remote Type × Occupation
+    chart_type: Heatmap
+    raw_tables: [job_postings, industries]
+    raw_columns: [remote_type_name, occupation_group]
+    warehouse_tables: [job_postings, industries]
+    warehouse_columns: [remote_type_name, occupation_group, COUNT(*)]
+    etl_note: Industries dimension conformed in staging schema
+    sample_sql: |
+      SELECT j.remote_type_name, i.occupation_group, COUNT(*) AS cnt
+      FROM job_postings j JOIN industries i ON j.industry_id = i.industry_id
+      GROUP BY j.remote_type_name, i.occupation_group
+
+  - chart_id: map_metros
+    title: Metro Posting Intensity
+    chart_type: Map
+    raw_tables: [job_postings, locations]
+    raw_columns: [city_name, state_name, normalized_salary]
+    warehouse_tables: [job_postings, locations]
+    warehouse_columns: [city_name, state_name, COUNT(*), AVG(normalized_salary)]
+    etl_note: Lat/lon derived from state centroids for demo map layer
+    sample_sql: |
+      SELECT l.city_name, l.state_name, COUNT(*) AS cnt, AVG(j.normalized_salary)
+      FROM job_postings j JOIN locations l ON j.location_id = l.location_id
+      GROUP BY l.city_name, l.state_name
+
+  - chart_id: sankey_flow
+    title: Hiring Flow
+    chart_type: Sankey Diagram
+    raw_tables: [job_postings, industries]
+    raw_columns: [posting_domain, remote_type_name, occupation_group]
+    warehouse_tables: [job_postings, industries]
+    warehouse_columns: [posting_domain → remote_type_name → occupation_group]
+    etl_note: Flow built from grouped path counts in analytics service
+    sample_sql: |
+      SELECT j.posting_domain, j.remote_type_name, i.occupation_group, COUNT(*)
+      FROM job_postings j JOIN industries i ON j.industry_id = i.industry_id
+      GROUP BY 1, 2, 3
+
+  - chart_id: scatter_salary_vol
+    title: Salary vs Volume by Company
+    chart_type: Scatter Plot
+    raw_tables: [job_postings, companies]
+    raw_columns: [company_name, normalized_salary]
+    warehouse_tables: [job_postings, companies]
+    warehouse_columns: [company_name, COUNT(*), AVG(normalized_salary)]
+    etl_note: One point per company after GROUP BY aggregation
+    sample_sql: |
+      SELECT c.company_name, COUNT(*) AS cnt, AVG(j.normalized_salary) AS avg_sal
+      FROM job_postings j JOIN companies c ON j.company_id = c.company_id
+      GROUP BY c.company_name
+
+  - chart_id: treemap_companies
+    title: Postings by Company
+    chart_type: Treemap
+    raw_tables: [job_postings, companies]
+    raw_columns: [company_name, job_id]
+    warehouse_tables: [job_postings, companies]
+    warehouse_columns: [company_name, COUNT(*)]
+    etl_note: Part-to-whole hierarchy with single parent root
+    sample_sql: |
+      SELECT c.company_name, COUNT(*) AS cnt
+      FROM job_postings j JOIN companies c ON j.company_id = c.company_id
+      GROUP BY c.company_name ORDER BY cnt DESC

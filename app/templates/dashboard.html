@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.title }}{% endblock %}
+{% block head %}
+<script src="{{ url_for('static', filename='js/plotly.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/mermaid.min.js') }}"></script>
+{% endblock %}
+{% block content %}
+<section class="dashboard-header">
+  <div>
+    <a class="back-link" href="{{ url_for('cases.cases') }}">← All cases</a>
+    <h1>{{ meta.title }}</h1>
+    <p class="lead">{{ content.business_problem | default(meta.subtitle) }}</p>
+  </div>
+</section>
+
+<div class="dashboard-layout">
+  <aside class="filters-panel card">
+    <h2>Filters</h2>
+    <form id="filter-form">
+      <label>Date from
+        <input type="date" name="date_from" id="date_from">
+      </label>
+      <label>Date to
+        <input type="date" name="date_to" id="date_to">
+      </label>
+      <label>Region
+        <select name="region" id="region"><option value="">All</option></select>
+      </label>
+      <label>Category
+        <select name="category" id="category"><option value="">All</option></select>
+      </label>
+      <label>Department
+        <select name="department" id="department"><option value="">All</option></select>
+      </label>
+      <input type="hidden" name="location_level" id="location_level" value="state">
+      <input type="hidden" name="location_value" id="location_value" value="">
+      <button type="submit" class="btn btn-primary btn-block">Apply Filters</button>
+    </form>
+
+    <h3>Drill Down</h3>
+    <div class="breadcrumb" id="drilldown-breadcrumb">
+      <button type="button" data-level="region" class="drill-btn">Country</button>
+      →
+      <button type="button" data-level="state" class="drill-btn">Region/State</button>
+      →
+      <button type="button" data-level="city" class="drill-btn">City</button>
+    </div>
+    <ul id="drilldown-list" class="drill-list"></ul>
+  </aside>
+
+  <div class="dashboard-main">
+    <div id="kpi-row" class="kpi-row"></div>
+    <div id="charts-grid" class="charts-grid"></div>
+
+    <div class="tabs card">
+      <div class="tab-headers">
+        <button type="button" class="tab-btn active" data-tab="story">Story</button>
+        <button type="button" class="tab-btn" data-tab="analytics">Analytics Explain</button>
+        <button type="button" class="tab-btn" data-tab="lineage">Data Lineage</button>
+        <button type="button" class="tab-btn" data-tab="erd">ERD</button>
+      </div>
+      <div id="tab-story" class="tab-panel active">
+        <h3>Stakeholders</h3>
+        <ul>{% for s in content.stakeholders | default([]) %}<li>{{ s }}</li>{% endfor %}</ul>
+        <h3>Analytics Questions</h3>
+        <ul>{% for q in content.analytics_questions | default([]) %}<li>{{ q }}</li>{% endfor %}</ul>
+        <h3>Business Decisions</h3>
+        <ul>{% for d in content.business_decisions | default([]) %}<li>{{ d }}</li>{% endfor %}</ul>
+      </div>
+      <div id="tab-analytics" class="tab-panel">
+        <h3>Data Engineering</h3>
+        <p>{{ content.data_engineering | default('') }}</p>
+        <h3>Cloud Architecture</h3>
+        <p>{{ content.cloud_architecture | default('') }}</p>
+        <h3>Visualization Purpose</h3>
+        <p>{{ content.visualization_purpose | default('') }}</p>
+      </div>
+      <div id="tab-lineage" class="tab-panel">
+        {% if lineage %}
+        <div class="lineage-pipeline card-inline">
+          <div class="lineage-layer">
+            <span class="layer-tag layer-raw">Raw</span>
+            <code>{{ lineage.raw_source.path }}</code>
+            {% if lineage.raw_source.tables %}
+            <span class="layer-detail">{{ lineage.raw_source.tables | join(', ') }}</span>
+            {% endif %}
+          </div>
+          <span class="lineage-arrow">→</span>
+          <div class="lineage-layer">
+            <span class="layer-tag layer-etl">ETL</span>
+            <code>{{ lineage.etl.script }}</code>
+          </div>
+          <span class="lineage-arrow">→</span>
+          <div class="lineage-layer">
+            <span class="layer-tag layer-wh">Warehouse</span>
+            <code>{{ lineage.warehouse.path }}</code>
+            <span class="layer-detail">
+              {%- if lineage.warehouse.tables is string -%}
+                {{ lineage.warehouse.tables }}
+              {%- else -%}
+                {{ lineage.warehouse.tables | join(', ') }}
+              {%- endif -%}
+            </span>
+          </div>
+        </div>
+
+        <h3>KPI Cards</h3>
+        <div class="table-wrap">
+          <table class="lineage-table">
+            <thead>
+              <tr>
+                <th>KPI</th>
+                <th>Raw columns</th>
+                <th>Warehouse</th>
+                <th>Metrics</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for kpi in lineage.kpis | default([]) %}
+              <tr>
+                <td><strong>{{ kpi.label }}</strong></td>
+                <td><code>{{ kpi.raw_columns | join(', ') }}</code></td>
+                <td>{{ kpi.warehouse_tables | join(', ') }}</td>
+                <td><code>{{ kpi.metrics | join(', ') }}</code></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Visualizations</h3>
+        <p class="muted small">Each row links to the chart above. Click <strong>View chart</strong> to scroll to it.</p>
+        <div class="table-wrap">
+          <table class="lineage-table lineage-table-viz">
+            <thead>
+              <tr>
+                <th>Visualization</th>
+                <th>Type</th>
+                <th>Raw source</th>
+                <th>ETL note</th>
+                <th>Warehouse</th>
+                <th>SQL</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for viz in lineage.visualizations | default([]) %}
+              <tr id="lineage-{{ viz.chart_id }}">
+                <td><strong>{{ viz.title }}</strong></td>
+                <td><span class="chart-type-pill">{{ viz.chart_type }}</span></td>
+                <td class="lineage-cell-stack">
+                  <span class="cell-label">Tables</span>
+                  <code>{{ viz.raw_tables | join(', ') }}</code>
+                  <span class="cell-label">Columns</span>
+                  <code>{{ viz.raw_columns | join(', ') }}</code>
+                </td>
+                <td class="lineage-etl-note">{{ viz.etl_note | default('—') }}</td>
+                <td class="lineage-cell-stack">
+                  <span class="cell-label">Tables</span>
+                  <code>{{ viz.warehouse_tables | join(', ') }}</code>
+                  <span class="cell-label">Columns</span>
+                  <code>{{ viz.warehouse_columns | join(', ') }}</code>
+                </td>
+                <td>
+                  {% if viz.sample_sql %}
+                  <details class="sql-details">
+                    <summary>Show SQL</summary>
+                    <pre class="sql-block">{{ viz.sample_sql }}</pre>
+                  </details>
+                  {% else %}—{% endif %}
+                </td>
+                <td>
+                  <button type="button" class="btn-link view-chart-btn" data-chart-id="{{ viz.chart_id }}">View chart ↑</button>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="muted">No lineage metadata available for this case.</p>
+        {% endif %}
+      </div>
+      <div id="tab-erd" class="tab-panel">
+        {% if erd %}
+        <p class="muted">{{ erd.summary | default('') }}</p>
+        {% for layer in erd.layers | default([]) %}
+        <section class="erd-layer">
+          <h3>{{ layer.name }}</h3>
+          {% if layer.description %}<p class="muted small">{{ layer.description }}</p>{% endif %}
+          <div class="erd-diagram-wrap">
+            <pre class="mermaid">{{ layer.mermaid }}</pre>
+          </div>
+        </section>
+        {% endfor %}
+        <h3>Tables → dashboard charts</h3>
+        <div class="table-wrap">
+          <table class="lineage-table">
+            <thead>
+              <tr>
+                <th>Table</th>
+                <th>Type</th>
+                <th>Feeds charts</th>
+                <th>Keys / notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for ent in erd.entities | default([]) %}
+              <tr>
+                <td><code>{{ ent.table }}</code></td>
+                <td>{{ ent.type }}</td>
+                <td>{{ ent.feeds_charts }}</td>
+                <td><code>{{ ent.keys }}</code></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="muted small">
+          Schema file: <code>demo/db/schema.sql</code> · Warehouse: <code>demo/data/warehouse/analytics.db</code>
+        </p>
+        {% else %}
+        <p class="muted">No ERD metadata available for this case.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  window.DASHBOARD_CASE = "{{ case_key }}";
+</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

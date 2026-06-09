@@ -1,0 +1,127 @@
+case_key: insurance
+raw_source:
+  path: ../data/insurance.csv
+  layer: Cloud Data Lake (raw)
+  tables: [insurance policies CSV]
+  columns: [age, sex, bmi, children, smoker, region, charges]
+etl:
+  script: etl/03_insurance.py
+  layer: ETL / ELT
+  steps:
+    - Map region to dim_location (SW/SE/NW/NE → state proxy)
+    - Load fact_events with metric_1=charges, metric_2=age, metric_3=children
+    - Store sex and bmi in attrs_json; department = smoker status
+warehouse:
+  path: data/warehouse/analytics.db
+  layer: Data Warehouse
+  tables: [fact_events, dim_location, dim_date]
+  columns: [metric_1 charges, metric_2 age, category region, department smoker]
+
+kpis:
+  - id: avg_charge
+    label: Avg Annual Charge
+    raw_columns: [charges]
+    warehouse_tables: [fact_events]
+    metrics: [AVG(metric_1)]
+  - id: max_charge
+    label: Max Charge
+    raw_columns: [charges]
+    warehouse_tables: [fact_events]
+    metrics: [MAX(metric_1)]
+  - id: smoker_rate
+    label: Smoker Rate
+    raw_columns: [smoker]
+    warehouse_tables: [fact_events]
+    metrics: [COUNT department=Smoker / COUNT(*)]
+  - id: avg_age
+    label: Avg Age
+    raw_columns: [age]
+    warehouse_tables: [fact_events]
+    metrics: [AVG(metric_2)]
+
+visualizations:
+  - chart_id: bar_region
+    title: Avg Charge by Region
+    chart_type: Bar Chart
+    raw_tables: [insurance.csv]
+    raw_columns: [region, charges]
+    warehouse_tables: [fact_events, dim_location]
+    warehouse_columns: [dim_location.region, AVG(metric_1)]
+    etl_note: Region is both CSV field and conformed location dimension
+    sample_sql: |
+      SELECT l.region, AVG(f.metric_1) FROM fact_events f
+      JOIN dim_location l ON f.location_id = l.location_id
+      WHERE case_key='insurance' GROUP BY l.region
+
+  - chart_id: bar_smoker
+    title: Smoker Premium
+    chart_type: Bar Chart
+    raw_tables: [insurance.csv]
+    raw_columns: [smoker, charges]
+    warehouse_tables: [fact_events]
+    warehouse_columns: [department, AVG(metric_1)]
+    etl_note: smoker yes/no mapped to department Smoker/Non-Smoker
+    sample_sql: |
+      SELECT department, AVG(metric_1) FROM fact_events
+      WHERE case_key='insurance' GROUP BY department
+
+  - chart_id: heatmap_age
+    title: Age × Smoker Heatmap
+    chart_type: Heatmap
+    raw_tables: [insurance.csv]
+    raw_columns: [age, smoker, charges]
+    warehouse_tables: [fact_events]
+    warehouse_columns: [CAST(metric_2 AS age), department, AVG(metric_1)]
+    etl_note: Age banded by integer cast at query time
+    sample_sql: |
+      SELECT CAST(metric_2 AS INTEGER), department, AVG(metric_1)
+      FROM fact_events WHERE case_key='insurance' GROUP BY 1, 2
+
+  - chart_id: scatter_bmi
+    title: Age vs BMI
+    chart_type: Scatter Plot
+    raw_tables: [insurance.csv]
+    raw_columns: [age, bmi, charges]
+    warehouse_tables: [fact_events]
+    warehouse_columns: [metric_2 age, attrs_json.bmi, metric_1 charge]
+    etl_note: Point-level rows preserved (1 row per policy in fact_events)
+    sample_sql: |
+      SELECT metric_2, json_extract(attrs_json,'$.bmi'), metric_1
+      FROM fact_events WHERE case_key='insurance' LIMIT 500
+
+  - chart_id: map_states
+    title: Regional Charge Map
+    chart_type: Map
+    raw_tables: [insurance.csv]
+    raw_columns: [region, charges]
+    warehouse_tables: [fact_events, dim_location]
+    warehouse_columns: [state, AVG(metric_1)]
+    etl_note: Region mapped to representative US state for choropleth
+    sample_sql: |
+      SELECT l.state, AVG(f.metric_1) FROM fact_events f
+      JOIN dim_location l ON f.location_id = l.location_id
+      WHERE case_key='insurance' GROUP BY l.state
+
+  - chart_id: sankey_policy
+    title: Policy Flow
+    chart_type: Sankey Diagram
+    raw_tables: [insurance.csv]
+    raw_columns: [smoker, region]
+    warehouse_tables: [fact_events]
+    warehouse_columns: [department, category]
+    etl_note: Illustrative portfolio flow built in analytics service
+    sample_sql: |
+      SELECT department, category, COUNT(*) FROM fact_events
+      WHERE case_key='insurance' GROUP BY 1, 2
+
+  - chart_id: treemap_region
+    title: Charges Treemap
+    chart_type: Treemap
+    raw_tables: [insurance.csv]
+    raw_columns: [region, charges]
+    warehouse_tables: [fact_events]
+    warehouse_columns: [category, SUM(metric_1)]
+    etl_note: Total charge volume by region category
+    sample_sql: |
+      SELECT category, SUM(metric_1) FROM fact_events
+      WHERE case_key='insurance' GROUP BY category

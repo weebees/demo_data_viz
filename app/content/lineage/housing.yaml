@@ -1,0 +1,126 @@
+case_key: housing
+raw_source:
+  path: ../data/AmesHousing2.csv
+  layer: Cloud Data Lake (raw)
+  tables: [Ames housing sales]
+  columns: [Neighborhood, SalePrice, Gr Liv Area, Overall Qual, Yr Sold, Mo Sold, Bldg Type]
+etl:
+  script: etl/05_housing.py
+  layer: ETL / ELT
+  steps:
+    - Map Neighborhood → dim_location.city (Ames, IA)
+    - Parse Yr Sold + Mo Sold → dim_date
+    - Load fact_events metric_1=SalePrice, metric_2=Gr Liv Area, metric_3=Overall Qual
+warehouse:
+  path: data/warehouse/analytics.db
+  layer: Data Warehouse
+  tables: [fact_events, dim_date, dim_location]
+  columns: [metric_1 price, metric_2 area, metric_3 quality, category Bldg Type]
+
+kpis:
+  - id: avg_price
+    label: Avg Sale Price
+    raw_columns: [SalePrice]
+    warehouse_tables: [fact_events]
+    metrics: [AVG(metric_1)]
+  - id: median_price
+    label: Median Price (est.)
+    raw_columns: [SalePrice]
+    warehouse_tables: [fact_events]
+    metrics: [AVG(metric_1) proxy]
+  - id: avg_area
+    label: Avg Living Area
+    raw_columns: [Gr Liv Area]
+    warehouse_tables: [fact_events]
+    metrics: [AVG(metric_2)]
+  - id: homes_sold
+    label: Homes Sold
+    raw_columns: [Order]
+    warehouse_tables: [fact_events]
+    metrics: [COUNT(*)]
+
+visualizations:
+  - chart_id: bar_nbhd
+    title: Price by Neighborhood
+    chart_type: Bar Chart
+    raw_tables: [AmesHousing2.csv]
+    raw_columns: [Neighborhood, SalePrice]
+    warehouse_tables: [fact_events, dim_location]
+    warehouse_columns: [dim_location.city, AVG(metric_1)]
+    etl_note: Neighborhood stored as city in dim_location
+    sample_sql: |
+      SELECT l.city, AVG(f.metric_1) FROM fact_events f
+      JOIN dim_location l ON f.location_id = l.location_id
+      WHERE case_key='housing' GROUP BY l.city ORDER BY 2 DESC
+
+  - chart_id: line_price
+    title: Price Trend
+    chart_type: Line Chart
+    raw_tables: [AmesHousing2.csv]
+    raw_columns: [Yr Sold, Mo Sold, SalePrice]
+    warehouse_tables: [fact_events, dim_date]
+    warehouse_columns: [dim_date.date, AVG(metric_1)]
+    etl_note: Sale month conformed to dim_date at ETL
+    sample_sql: |
+      SELECT d.date, AVG(f.metric_1) FROM fact_events f
+      JOIN dim_date d ON f.date_id = d.date_id
+      WHERE case_key='housing' GROUP BY d.date ORDER BY d.date
+
+  - chart_id: heatmap_qual
+    title: Quality Heatmap
+    chart_type: Heatmap
+    raw_tables: [AmesHousing2.csv]
+    raw_columns: [Overall Qual, Bldg Type, SalePrice]
+    warehouse_tables: [fact_events]
+    warehouse_columns: [metric_3 quality, category Bldg Type, AVG(metric_1)]
+    etl_note: Quality stored as metric_3 integer
+    sample_sql: |
+      SELECT CAST(metric_3 AS INTEGER), category, AVG(metric_1)
+      FROM fact_events WHERE case_key='housing' GROUP BY 1, 2
+
+  - chart_id: scatter_area
+    title: Area vs Price
+    chart_type: Scatter Plot
+    raw_tables: [AmesHousing2.csv]
+    raw_columns: [Gr Liv Area, SalePrice]
+    warehouse_tables: [fact_events]
+    warehouse_columns: [metric_2 area, metric_1 price]
+    etl_note: Row-level scatter — one point per sale in fact_events
+    sample_sql: |
+      SELECT metric_2, metric_1 FROM fact_events
+      WHERE case_key='housing' LIMIT 400
+
+  - chart_id: map_ames
+    title: Market Map
+    chart_type: Map
+    raw_tables: [AmesHousing2.csv]
+    raw_columns: [Neighborhood implicit geo]
+    warehouse_tables: [dim_location]
+    warehouse_columns: [city neighborhoods, state IA]
+    etl_note: Map anchor at Ames IA; neighborhood detail in dim_location
+    sample_sql: |
+      SELECT city, state FROM dim_location WHERE state='IA' LIMIT 5
+
+  - chart_id: sankey_buyer
+    title: Buyer Journey
+    chart_type: Sankey Diagram
+    raw_tables: [conceptual funnel]
+    raw_columns: [n/a — illustrative]
+    warehouse_tables: [fact_events counts]
+    warehouse_columns: [derived funnel in service layer]
+    etl_note: Funnel flow aggregated in analytics service layer
+    sample_sql: |
+      -- Conceptual: Buyer → Listing → Inspection → Financing → Closed
+
+  - chart_id: treemap_nbhd
+    title: Neighborhood Treemap
+    chart_type: Treemap
+    raw_tables: [AmesHousing2.csv]
+    raw_columns: [Neighborhood, SalePrice]
+    warehouse_tables: [fact_events, dim_location]
+    warehouse_columns: [city, SUM(metric_1)]
+    etl_note: Total sale value concentration by neighborhood
+    sample_sql: |
+      SELECT l.city, SUM(f.metric_1) FROM fact_events f
+      JOIN dim_location l ON f.location_id = l.location_id
+      WHERE case_key='housing' GROUP BY l.city

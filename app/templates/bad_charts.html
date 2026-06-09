@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Look at These Charts{% endblock %}
+{% block head %}
+<script src="{{ url_for('static', filename='js/plotly.min.js') }}"></script>
+{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <h1>Look at These Charts</h1>
+  <p id="bad-charts-intro" class="lead muted"></p>
+</section>
+
+<div id="bad-charts-list" class="bad-charts-list"></div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/bad_charts.js') }}"></script>
+{% endblock %}

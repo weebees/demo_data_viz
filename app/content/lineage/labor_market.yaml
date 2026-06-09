@@ -1,0 +1,126 @@
+case_key: labor_market
+raw_source:
+  path: ../data/JTU510000000000000JOL.csv, ../data/UNRATE.csv
+  layer: Cloud Data Lake (raw)
+  tables: [JOLTS openings wide, UNRATE monthly]
+  columns: [Year, Jan-Dec openings, observation_date, UNRATE]
+etl:
+  script: etl/04_labor_market.py
+  layer: ETL / ELT
+  steps:
+    - Unpivot JOLTS wide format to monthly rows
+    - Join unemployment rate by year-month from UNRATE.csv
+    - Load fact_events metric_1=openings, metric_2=unemployment
+warehouse:
+  path: data/warehouse/analytics.db
+  layer: Data Warehouse
+  tables: [fact_events, dim_date, dim_location]
+  columns: [metric_1 job_openings, metric_2 UNRATE, dim_date year/month]
+
+kpis:
+  - id: avg_openings
+    label: Avg Job Openings (K)
+    raw_columns: [JOLTS monthly values]
+    warehouse_tables: [fact_events]
+    metrics: [AVG(metric_1)]
+  - id: avg_unemp
+    label: Avg Unemployment %
+    raw_columns: [UNRATE]
+    warehouse_tables: [fact_events]
+    metrics: [AVG(metric_2)]
+  - id: peak_openings
+    label: Peak Openings
+    raw_columns: [JOLTS monthly values]
+    warehouse_tables: [fact_events]
+    metrics: [MAX(metric_1)]
+  - id: min_unemp
+    label: Lowest Unemployment
+    raw_columns: [UNRATE]
+    warehouse_tables: [fact_events]
+    metrics: [MIN(metric_2)]
+
+visualizations:
+  - chart_id: bar_year
+    title: Openings by Year
+    chart_type: Bar Chart
+    raw_tables: [JTU510000000000000JOL.csv]
+    raw_columns: [Year, Jan-Dec]
+    warehouse_tables: [fact_events, dim_date]
+    warehouse_columns: [dim_date.year, AVG(metric_1)]
+    etl_note: Monthly rows rolled up to annual average in chart
+    sample_sql: |
+      SELECT d.year, AVG(f.metric_1) FROM fact_events f
+      JOIN dim_date d ON f.date_id = d.date_id
+      WHERE case_key='labor_market' GROUP BY d.year
+
+  - chart_id: line_dual
+    title: Openings vs Unemployment
+    chart_type: Line Chart
+    raw_tables: [JOLTS + UNRATE CSVs]
+    raw_columns: [openings, UNRATE, date]
+    warehouse_tables: [fact_events, dim_date]
+    warehouse_columns: [date, metric_1, metric_2]
+    etl_note: Dual-axis line from conformed monthly fact grain
+    sample_sql: |
+      SELECT d.date, f.metric_1, f.metric_2 FROM fact_events f
+      JOIN dim_date d ON f.date_id = d.date_id
+      WHERE case_key='labor_market' ORDER BY d.date
+
+  - chart_id: heatmap_ym
+    title: Year × Month Heatmap
+    chart_type: Heatmap
+    raw_tables: [JTU510000000000000JOL.csv]
+    raw_columns: [Year, month columns]
+    warehouse_tables: [fact_events, dim_date]
+    warehouse_columns: [year, month, AVG(metric_1)]
+    etl_note: Calendar grid from conformed dim_date attributes
+    sample_sql: |
+      SELECT d.month, d.year, AVG(f.metric_1) FROM fact_events f
+      JOIN dim_date d ON f.date_id = d.date_id
+      WHERE case_key='labor_market' GROUP BY d.year, d.month
+
+  - chart_id: scatter_beveridge
+    title: Beveridge Proxy
+    chart_type: Scatter Plot
+    raw_tables: [JOLTS + UNRATE]
+    raw_columns: [openings, UNRATE per month]
+    warehouse_tables: [fact_events]
+    warehouse_columns: [metric_1, metric_2]
+    etl_note: Each point is one month after ETL conformation
+    sample_sql: |
+      SELECT metric_1, metric_2 FROM fact_events WHERE case_key='labor_market'
+
+  - chart_id: map_us
+    title: National Scope
+    chart_type: Map
+    raw_tables: [macro national series]
+    raw_columns: [n/a geographic]
+    warehouse_tables: [dim_location]
+    warehouse_columns: [city=National, country=US]
+    etl_note: National grain — map frames analytic scope
+    sample_sql: |
+      SELECT * FROM dim_location WHERE city='National'
+
+  - chart_id: sankey_labor
+    title: Labor Flow
+    chart_type: Sankey Diagram
+    raw_tables: [conceptual macro model]
+    raw_columns: [n/a — illustrative]
+    warehouse_tables: [fact_events aggregates]
+    warehouse_columns: [derived flow weights in service layer]
+    etl_note: Flow diagram aggregated in analytics service layer
+    sample_sql: |
+      -- Conceptual: Economy → Openings → Hiring → Unemployment pool
+
+  - chart_id: treemap_year
+    title: Openings Treemap
+    chart_type: Treemap
+    raw_tables: [JTU510000000000000JOL.csv]
+    raw_columns: [Year, monthly openings]
+    warehouse_tables: [fact_events, dim_date]
+    warehouse_columns: [year, SUM(metric_1)]
+    etl_note: Year-level share of total openings volume
+    sample_sql: |
+      SELECT d.year, SUM(f.metric_1) FROM fact_events f
+      JOIN dim_date d ON f.date_id = d.date_id
+      WHERE case_key='labor_market' GROUP BY d.year

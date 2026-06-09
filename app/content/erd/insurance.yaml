@@ -1,0 +1,55 @@
+title: Insurance Pricing Analytics
+summary: >
+  One policy per fact_events row. Region maps to dim_location; smoker status
+  stored in department for segmentation charts.
+layers:
+  - name: "Layer 1 — Raw source"
+    description: insurance.csv
+    mermaid: |
+      erDiagram
+          insurance_policies {
+              int age
+              text sex
+              float bmi
+              int children
+              text smoker
+              text region
+              float charges
+          }
+  - name: "Layer 2 — Analytics warehouse (star schema)"
+    description: analytics.db
+    mermaid: |
+      erDiagram
+          dim_date ||--o{ fact_events : "date_id"
+          dim_location ||--o{ fact_events : "location_id"
+          dim_date {
+              int date_id PK
+              text date
+          }
+          dim_location {
+              int location_id PK
+              text region
+              text state
+              text city
+          }
+          fact_events {
+              int event_id PK
+              text case_key
+              int date_id FK
+              int location_id FK
+              text category
+              text department
+              real metric_1
+              real metric_2
+              real metric_3
+              text attrs_json
+          }
+entities:
+  - table: fact_events
+    type: Fact
+    feeds_charts: "Regional bar, smoker bar, age×smoker heatmap, BMI scatter, choropleth map"
+    keys: "metric_1=charges, metric_2=age, department=smoker status, category=region"
+  - table: dim_location
+    type: Dimension
+    feeds_charts: Regional averages and map
+    keys: region → state proxy (SW/SE/NW/NE)

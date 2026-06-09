@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Visual Literacy{% endblock %}
+{% block head %}
+<script src="{{ url_for('static', filename='js/plotly.min.js') }}"></script>
+{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <h1>Visual Literacy: When Aggregates Deceive</h1>
+  <p class="lead">
+    Summary statistics can hide radically different data. These classic examples show why
+    dashboards must pair KPIs with the underlying distribution — not tables alone.
+  </p>
+</section>
+
+<div class="tabs card vl-tabs">
+  <div class="tab-headers">
+    <button type="button" class="tab-btn active" data-tab="anscombe">Anscombe's Quartet</button>
+    <button type="button" class="tab-btn" data-tab="datasaurus">Datasaurus Dozen</button>
+  </div>
+
+  <div id="tab-anscombe" class="tab-panel active">
+    <p id="anscombe-message" class="vl-message muted"></p>
+    <div id="anscombe-plot" class="vl-plot"></div>
+    <h3>Summary statistics (all four datasets)</h3>
+    <div class="table-wrap">
+      <table class="lineage-table" id="anscombe-stats"></table>
+    </div>
+    <details class="vl-details">
+      <summary>About Anscombe's Quartet (1973)</summary>
+      <p>
+        Francis Anscombe constructed four datasets with nearly identical linear regression
+        statistics. Dataset IV is a vertical strip with one outlier — correlation alone
+        misleads. Source: Anscombe, F. J. (1973). Graphs in Statistical Analysis.
+      </p>
+    </details>
+  </div>
+
+  <div id="tab-datasaurus" class="tab-panel">
+    <p id="datasaurus-message" class="vl-message muted"></p>
+    <div class="vl-controls">
+      <label>
+        View
+        <select id="datasaurus-view">
+          <option value="grid">All 12 datasets (grid)</option>
+          <option value="single">Single dataset</option>
+        </select>
+      </label>
+      <label id="datasaurus-dataset-wrap" hidden>
+        Dataset
+        <select id="datasaurus-dataset"></select>
+      </label>
+    </div>
+    <div id="datasaurus-plot" class="vl-plot vl-plot-tall"></div>
+    <h3>Summary statistics (all datasets)</h3>
+    <div class="table-wrap">
+      <table class="lineage-table" id="datasaurus-stats"></table>
+    </div>
+    <details class="vl-details">
+      <summary>About the Datasaurus Dozen (2017)</summary>
+      <p>
+        Justin Matejka and George Fitzmaurice generated 12 datasets with identical summary
+        statistics through simulated annealing, extending Alberto Cairo's original Datasaurus.
+        Same stats, different graphs — CHI 2017.
+      </p>
+    </details>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/visual_literacy.js') }}"></script>
+{% endblock %}

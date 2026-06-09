@@ -1,0 +1,128 @@
+case_key: bike_share
+raw_source:
+  path: ../data/capital-bike-sharing-hour.csv
+  layer: Cloud Data Lake (raw)
+  tables:
+    - hourly_trips (CSV rows)
+  columns: [dteday, hr, season, casual, registered, cnt, temp]
+etl:
+  script: etl/02_bike_share.py
+  layer: ETL / ELT
+  steps:
+    - Read first 8,000 hourly rows from CSV
+    - Upsert dim_date from dteday
+    - Insert fact_events with metric_1=cnt, metric_2=casual, metric_3=registered
+    - Store hour and temp in attrs_json
+warehouse:
+  path: data/warehouse/analytics.db
+  layer: Data Warehouse
+  tables: [fact_events, dim_date, dim_location]
+  columns: [case_key, date_id, category=season, metric_1, metric_2, metric_3, attrs_json]
+
+kpis:
+  - id: total_rides
+    label: Total Rides
+    raw_columns: [cnt]
+    warehouse_tables: [fact_events]
+    metrics: [SUM(metric_1)]
+  - id: avg_hourly
+    label: Avg Hourly Rides
+    raw_columns: [cnt]
+    warehouse_tables: [fact_events]
+    metrics: [AVG(metric_1)]
+  - id: peak_hour
+    label: Peak Hour Volume
+    raw_columns: [cnt, hr]
+    warehouse_tables: [fact_events]
+    metrics: [MAX(metric_1)]
+  - id: casual_share
+    label: Casual Share
+    raw_columns: [casual, cnt]
+    warehouse_tables: [fact_events]
+    metrics: [SUM(metric_2)/SUM(metric_1)]
+
+visualizations:
+  - chart_id: bar_hour
+    title: Rides by Hour
+    chart_type: Bar Chart
+    raw_tables: [capital-bike-sharing-hour.csv]
+    raw_columns: [hr, cnt]
+    warehouse_tables: [fact_events]
+    warehouse_columns: [attrs_json.hour, SUM(metric_1)]
+    etl_note: Hour extracted to JSON attribute during ETL load
+    sample_sql: |
+      SELECT json_extract(attrs_json,'$.hour') AS hr, SUM(metric_1)
+      FROM fact_events WHERE case_key='bike_share' GROUP BY hr
+
+  - chart_id: line_daily
+    title: Daily Trend
+    chart_type: Line Chart
+    raw_tables: [capital-bike-sharing-hour.csv]
+    raw_columns: [dteday, cnt]
+    warehouse_tables: [fact_events, dim_date]
+    warehouse_columns: [dim_date.date, SUM(metric_1)]
+    etl_note: Hourly rows aggregated to daily grain in chart query
+    sample_sql: |
+      SELECT d.date, SUM(f.metric_1) FROM fact_events f
+      JOIN dim_date d ON f.date_id = d.date_id
+      WHERE f.case_key='bike_share' GROUP BY d.date
+
+  - chart_id: heatmap_hour_dow
+    title: Hour × Weekday
+    chart_type: Heatmap
+    raw_tables: [capital-bike-sharing-hour.csv]
+    raw_columns: [hr, weekday, cnt]
+    warehouse_tables: [fact_events, dim_date]
+    warehouse_columns: [hour, strftime('%w', date), SUM(metric_1)]
+    etl_note: Weekday derived from dim_date at query time
+    sample_sql: |
+      SELECT json_extract(attrs_json,'$.hour'), strftime('%w', d.date), SUM(metric_1)
+      FROM fact_events f JOIN dim_date d ON f.date_id = d.date_id
+      WHERE case_key='bike_share' GROUP BY 1, 2
+
+  - chart_id: scatter_season
+    title: Seasonal Demand
+    chart_type: Scatter Plot
+    raw_tables: [capital-bike-sharing-hour.csv]
+    raw_columns: [season, cnt]
+    warehouse_tables: [fact_events]
+    warehouse_columns: [category, SUM(metric_1)]
+    etl_note: Season mapped to Spring/Summer/Fall/Winter in ETL
+    sample_sql: |
+      SELECT category, SUM(metric_1) FROM fact_events
+      WHERE case_key='bike_share' GROUP BY category
+
+  - chart_id: sankey_users
+    title: User Flow
+    chart_type: Sankey Diagram
+    raw_tables: [capital-bike-sharing-hour.csv]
+    raw_columns: [casual, registered, season]
+    warehouse_tables: [fact_events]
+    warehouse_columns: [metric_2 casual, metric_3 registered, category season]
+    etl_note: Conceptual flow aggregated in service layer for demo
+    sample_sql: |
+      SELECT category, SUM(metric_2), SUM(metric_3) FROM fact_events
+      WHERE case_key='bike_share' GROUP BY category
+
+  - chart_id: treemap_season
+    title: Rides by Season
+    chart_type: Treemap
+    raw_tables: [capital-bike-sharing-hour.csv]
+    raw_columns: [season, cnt]
+    warehouse_tables: [fact_events]
+    warehouse_columns: [category, SUM(metric_1)]
+    etl_note: category column holds season label post-ETL
+    sample_sql: |
+      SELECT category, SUM(metric_1) FROM fact_events
+      WHERE case_key='bike_share' GROUP BY category
+
+  - chart_id: map_dc
+    title: Service Area
+    chart_type: Map
+    raw_tables: [capital-bike-sharing-hour.csv]
+    raw_columns: [implicit DC geography]
+    warehouse_tables: [dim_location]
+    warehouse_columns: [city=Washington, state=DC]
+    etl_note: Single metro location row; map is illustrative anchor
+    sample_sql: |
+      SELECT city, state FROM dim_location WHERE city='Washington'

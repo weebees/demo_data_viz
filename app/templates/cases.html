@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Case Studies{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <h1>Case Study Explorer</h1>
+  <p class="lead">Select a business scenario to explore KPIs, visualizations, and decision storytelling.</p>
+</section>
+
+<div class="case-grid">
+  {% for case in cases %}
+  {% if case.status == 'live' %}
+  <a class="case-card" href="{{ url_for('dashboard.dashboard', case_key=case.key) }}">
+    <h3>{{ case.title }}</h3>
+    <p>{{ case.subtitle }}</p>
+    <span class="badge badge-live">Live</span>
+  </a>
+  {% else %}
+  <div class="case-card case-soon">
+    <h3>{{ case.title }}</h3>
+    <p>{{ case.subtitle }}</p>
+    <span class="badge badge-soon">Coming Soon</span>
+  </div>
+  {% endif %}
+  {% endfor %}
+</div>
+{% endblock %}

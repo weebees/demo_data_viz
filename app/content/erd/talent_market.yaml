@@ -1,0 +1,87 @@
+title: Talent Market Intelligence
+summary: >
+  Staging tables mirror the M02 case study SQL (3NF). ETL loads the universal
+  star schema (fact_events + dimensions) while dashboards query job_postings
+  joins for rich mart logic.
+layers:
+  - name: "Layer 1 — Source / staging (3NF)"
+    description: Loaded from case_study_cloud_analytics.sql into the warehouse.
+    mermaid: |
+      erDiagram
+          companies ||--o{ job_postings : "company_id"
+          locations ||--o{ job_postings : "location_id"
+          industries ||--o{ job_postings : "industry_id"
+          companies {
+              int company_id PK
+              text company_name
+          }
+          locations {
+              int location_id PK
+              text city_name
+              text state_name
+              text msa
+              text msa_name
+          }
+          industries {
+              int industry_id PK
+              text specialized_occupation
+              text occupation_group
+              text naics_2022_6_name
+          }
+          job_postings {
+              int job_id PK
+              text job_title
+              int company_id FK
+              int location_id FK
+              int industry_id FK
+              real salary
+              real normalized_salary
+              text remote_type_name
+              text posting_domain
+              text posted
+          }
+  - name: "Layer 2 — Analytics warehouse (star schema)"
+    description: Conformed dimensions shared across all case studies in analytics.db.
+    mermaid: |
+      erDiagram
+          dim_date ||--o{ fact_events : "date_id"
+          dim_location ||--o{ fact_events : "location_id"
+          dim_date {
+              int date_id PK
+              text date UK
+              int year
+              int quarter
+              int month
+          }
+          dim_location {
+              int location_id PK
+              text country
+              text region
+              text state
+              text city
+          }
+          fact_events {
+              int event_id PK
+              text case_key
+              int date_id FK
+              int location_id FK
+              text category
+              text department
+              real metric_1
+              real metric_2
+              real metric_3
+              text attrs_json
+          }
+entities:
+  - table: job_postings
+    type: Fact (staging)
+    feeds_charts: "Bar by state, CA trend, heatmap, map, Sankey, scatter, treemap"
+    keys: "job_id (PK); FK → companies, locations, industries"
+  - table: fact_events
+    type: Fact (warehouse)
+    feeds_charts: Cross-case KPI rollups; conformed with dim_date / dim_location
+    keys: "event_id (PK); case_key = talent_market"
+  - table: dim_location
+    type: Dimension
+    feeds_charts: Region / state / city drill-down filters
+    keys: "location_id (PK); region ← state mapping in ETL"
