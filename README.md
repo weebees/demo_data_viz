@@ -31,7 +31,7 @@ Open **http://127.0.0.1:5000**. After setup, the app runs fully offline (Plotly 
 |-------|-------------|
 | `/` | Home — analytics lifecycle and live case links |
 | `/pipeline` | Seven-step cloud analytics workflow |
-| `/cases` | Case study explorer (5 live + 5 coming soon) |
+| `/cases` | Case study explorer (5 live dashboards) |
 | `/dashboard/<case_key>` | Case dashboard — KPIs, charts, filters, drill-down |
 | `/chart-guide` | Chart type reference and catalog of all dashboard plots |
 | `/look-at-these-charts` | Common visualization mistakes with fixes |

@@ -298,30 +298,55 @@ def get_charts(conn, filters: dict) -> list:
         domain_remote[(domain, remote)] += cnt
         remote_occ[(remote, occ)] += cnt
 
-    labels: list[str] = []
-    label_idx: dict[str, int] = {}
+    # Separate node identity per stage so labels like "Technology" do not merge across columns.
+    nodes: list[tuple[str, str]] = []
+    node_idx: dict[tuple[str, str], int] = {}
 
-    def node_id(label: str) -> int:
-        if label not in label_idx:
-            label_idx[label] = len(labels)
-            labels.append(label)
-        return label_idx[label]
+    def node_id(stage: str, label: str) -> int:
+        key = (stage, label)
+        if key not in node_idx:
+            node_idx[key] = len(nodes)
+            nodes.append(key)
+        return node_idx[key]
 
     sources, targets, values = [], [], []
     for (domain, remote), cnt in domain_remote.items():
-        sources.append(node_id(domain))
-        targets.append(node_id(remote))
+        sources.append(node_id("domain", domain))
+        targets.append(node_id("remote", remote))
         values.append(cnt)
     for (remote, occ), cnt in remote_occ.items():
-        sources.append(node_id(remote))
-        targets.append(node_id(occ))
+        sources.append(node_id("remote", remote))
+        targets.append(node_id("occ", occ))
         values.append(cnt)
 
+    stage_x = {"domain": 0.001, "remote": 0.5, "occ": 0.999}
+    by_stage: dict[str, list[int]] = {"domain": [], "remote": [], "occ": []}
+    for i, (stage, _label) in enumerate(nodes):
+        by_stage[stage].append(i)
+
+    node_x, node_y = [], []
+    node_labels = [label for _stage, label in nodes]
+    for i, (stage, _label) in enumerate(nodes):
+        col = sorted(by_stage[stage], key=lambda j: nodes[j][1])
+        rank = col.index(i)
+        n = len(col)
+        node_x.append(stage_x[stage])
+        node_y.append((rank + 1) / (n + 1))
+
     fig = go.Figure(data=[go.Sankey(
-        node=dict(label=labels, pad=15, thickness=18, color="#93c5fd"),
-        link=dict(source=sources, target=targets, value=values, color="rgba(37,99,235,0.3)"),
+        arrangement="fixed",
+        node=dict(
+            label=node_labels,
+            x=node_x,
+            y=node_y,
+            pad=20,
+            thickness=16,
+            color="#93c5fd",
+            line=dict(color="#64748b", width=0.5),
+        ),
+        link=dict(source=sources, target=targets, value=values, color="rgba(37,99,235,0.35)"),
     )])
-    apply_layout(fig, "Hiring Flow: Domain → Remote → Role", height=400, b_margin=40)
+    apply_layout(fig, "Hiring Flow: Domain → Remote → Role", height=420, b_margin=28)
     charts.append({
         "id": "sankey_flow",
         "title": "Hiring Flow",
@@ -344,13 +369,50 @@ def get_charts(conn, filters: dict) -> list:
         """,
         params,
     ).fetchall()
-    fig = px.scatter(
-        x=[r[2] for r in rows], y=[r[1] for r in rows],
-        text=[r[0] for r in rows],
-        labels={"x": "Avg Salary ($)", "y": "Posting Count"},
+    companies = [(r[0], r[1], r[2]) for r in rows]
+    fig = go.Figure(
+        go.Scatter(
+            x=[r[2] for r in companies],
+            y=[r[1] for r in companies],
+            mode="markers",
+            marker=dict(size=13, color="#059669", line=dict(width=1, color="#ffffff")),
+            text=[r[0] for r in companies],
+            hovertemplate=(
+                "<b>%{text}</b><br>Avg salary: $%{x:,.0f}<br>Postings: %{y}<extra></extra>"
+            ),
+        )
     )
-    fig.update_traces(textposition="top center", marker=dict(size=12, color="#059669"))
-    apply_layout(fig, "Salary vs Volume by Company", height=360)
+    if companies:
+        top_vol = max(companies, key=lambda r: r[1])
+        top_sal = max(companies, key=lambda r: r[2])
+        highlight = {top_vol[0], top_sal[0]}
+        annotations = []
+        offsets = [(0, -28), (38, 0), (-38, 0), (0, 28)]
+        for i, (name, cnt, sal) in enumerate(companies):
+            if name not in highlight:
+                continue
+            ax, ay = offsets[i % len(offsets)]
+            annotations.append(
+                dict(
+                    x=sal,
+                    y=cnt,
+                    text=name,
+                    showarrow=True,
+                    arrowhead=2,
+                    arrowsize=0.8,
+                    arrowwidth=1,
+                    arrowcolor="#64748b",
+                    ax=ax,
+                    ay=ay,
+                    font=dict(size=10),
+                    bgcolor="rgba(255,255,255,0.85)",
+                    borderpad=2,
+                )
+            )
+        fig.update_layout(annotations=annotations)
+    apply_layout(fig, "Salary vs Volume by Company", height=380, r_margin=48)
+    fig.update_xaxes(title="Avg Salary ($)", tickformat="$,.0f")
+    fig.update_yaxes(title="Posting Count", dtick=1, rangemode="tozero")
     charts.append({
         "id": "scatter_salary_vol",
         "title": "Salary vs Volume by Company",

@@ -45,13 +45,12 @@ CHART_LAYOUT = dict(
 )
 
 
-def apply_layout(fig, title: str, *, height: int = 340, b_margin: int = 55):
+def apply_layout(fig, title: str, *, height: int = 340, b_margin: int = 55, r_margin: int = 24):
     """Consistent layout that stays inside dashboard cards."""
     fig.update_layout(
         title=title,
         height=height,
-        margin=dict(l=56, r=24, t=56, b=b_margin),
-        autosize=True,
+        margin=dict(l=56, r=r_margin, t=56, b=b_margin),
         **CHART_LAYOUT,
     )
     fig.update_xaxes(automargin=True, tickfont=dict(size=11))

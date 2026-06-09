@@ -60,41 +60,6 @@ CASE_STUDIES = [
         "status": "live",
         "icon": "home",
     },
-    {
-        "key": "airline",
-        "title": "Airline Delay Analytics",
-        "subtitle": "Operational delays and airport bottlenecks",
-        "status": "coming_soon",
-        "icon": "plane",
-    },
-    {
-        "key": "fraud",
-        "title": "Banking Fraud Detection",
-        "subtitle": "Anomaly patterns in transaction data",
-        "status": "coming_soon",
-        "icon": "lock",
-    },
-    {
-        "key": "ecommerce",
-        "title": "E-Commerce Funnel Analytics",
-        "subtitle": "Conversion paths from browse to purchase",
-        "status": "coming_soon",
-        "icon": "cart",
-    },
-    {
-        "key": "hotel",
-        "title": "Hotel Revenue Analytics",
-        "subtitle": "Occupancy, ADR, and RevPAR optimization",
-        "status": "coming_soon",
-        "icon": "bed",
-    },
-    {
-        "key": "supply_chain",
-        "title": "Supply Chain Analytics",
-        "subtitle": "Inventory flow and fulfillment bottlenecks",
-        "status": "coming_soon",
-        "icon": "truck",
-    },
 ]
 
 LIVE_CASE_KEYS = {c["key"] for c in CASE_STUDIES if c["status"] == "live"}
