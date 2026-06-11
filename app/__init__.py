@@ -19,6 +19,9 @@ def create_app():
     from app.routes.bad_charts import bp as bad_charts_bp
     from app.routes.chart_guide import bp as chart_guide_bp
     from app.routes.visual_literacy import bp as visual_literacy_bp
+    from app.routes.layout_guides import bp as layout_guides_bp
+    from app.routes.syntax_guide import bp as syntax_guide_bp
+    from app.routes.big_data_viz import bp as big_data_viz_bp
     from app.routes.api import bp as api_bp
 
     app.register_blueprint(home_bp)
@@ -28,6 +31,9 @@ def create_app():
     app.register_blueprint(chart_guide_bp)
     app.register_blueprint(bad_charts_bp)
     app.register_blueprint(visual_literacy_bp)
+    app.register_blueprint(layout_guides_bp)
+    app.register_blueprint(syntax_guide_bp)
+    app.register_blueprint(big_data_viz_bp)
     app.register_blueprint(api_bp)
 
     return app

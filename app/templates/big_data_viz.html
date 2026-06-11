@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Viz for Big Data{% endblock %}
+{% block head %}
+<script src="{{ url_for('static', filename='js/plotly.min.js') }}"></script>
+{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <h1>Viz for Big Data: Common Pitfalls</h1>
+  {% if page.intro %}
+  <p class="lead">{{ page.intro }}</p>
+  {% endif %}
+  <p class="muted small">{{ page.pitfall_count }} pitfalls · Module 4 Lecture 2</p>
+</section>
+
+<div class="tabs card bd-tabs">
+  <div class="tab-headers bd-tab-headers">
+    {% for p in page.pitfalls %}
+    <button
+      type="button"
+      class="tab-btn{% if loop.first %} active{% endif %}"
+      data-tab="{{ p.id }}"
+    >{{ p.title }}</button>
+    {% endfor %}
+  </div>
+
+  {% for p in page.pitfalls %}
+  <div id="tab-{{ p.id }}" class="tab-panel{% if loop.first %} active{% endif %}" data-pitfall="{{ p.id }}">
+    <section class="bd-copy">
+      <h2>{{ p.title }}</h2>
+
+      <h3>The problem</h3>
+      <p>{{ p.problem | trim }}</p>
+
+      <h3>The fix</h3>
+      <p class="lg-tip">{{ p.solution_summary | trim }}</p>
+
+      {% if p.fixes %}
+      <ul class="bd-fixes">
+        {% for item in p.fixes %}
+        <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </section>
+
+    <section class="lg-examples">
+      <h3>Broken chart vs solution</h3>
+      <p class="muted small">Live Plotly charts match the Python snippets under each plot.</p>
+
+      <div class="lg-compare">
+        <article class="lg-example-stack">
+          <span class="lg-badge lg-badge-bad">Problem</span>
+          <div id="bd-plot-{{ p.id }}-before" class="lg-plot"></div>
+          {% if p.code_before %}
+          <div class="lg-snippet">
+            <div class="lg-code-header">
+              <span class="cell-label">Code (problem)</span>
+              <button type="button" class="lg-copy-btn" data-copy-target="bd-code-before-{{ p.id }}">Copy</button>
+            </div>
+            <pre class="lg-code lg-code-compact" id="bd-code-before-{{ p.id }}"><code>{{ p.code_before | e }}</code></pre>
+          </div>
+          {% endif %}
+        </article>
+
+        <article class="lg-example-stack">
+          <span class="lg-badge lg-badge-good">Solution</span>
+          <div id="bd-plot-{{ p.id }}-after" class="lg-plot"></div>
+          {% if p.code_after %}
+          <div class="lg-snippet">
+            <div class="lg-code-header">
+              <span class="cell-label">Code (solution)</span>
+              <button type="button" class="lg-copy-btn" data-copy-target="bd-code-after-{{ p.id }}">Copy</button>
+            </div>
+            <pre class="lg-code lg-code-compact" id="bd-code-after-{{ p.id }}"><code>{{ p.code_after | e }}</code></pre>
+          </div>
+          {% endif %}
+        </article>
+      </div>
+    </section>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/big_data_viz.js') }}"></script>
+{% endblock %}

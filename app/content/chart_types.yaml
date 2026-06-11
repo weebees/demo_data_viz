@@ -1,7 +1,7 @@
 intro: |
   This application uses seven Plotly chart families across five live case studies.
   Each dashboard applies the same visual toolkit to a different domain so you can
-  compare when a chart type fits—not just how to build it.
+  compare when a chart type fits - not just how to build it.
 
 types:
   - name: Bar Chart
@@ -24,7 +24,7 @@ types:
     order: 2
     when_to_use: |
       Use when the primary question is *trend* or *momentum* over an ordered
-      dimension—usually time. Lines connect observations so viewers read direction,
+      dimension - usually time. Lines connect observations so viewers read direction,
       seasonality, and inflection points.
     best_for:
       - Daily, monthly, or yearly KPI trends
@@ -73,7 +73,7 @@ types:
   - name: Map
     order: 5
     when_to_use: |
-      Use when geography is part of the analytic question—where concentration,
+      Use when geography is part of the analytic question - where concentration,
       disparity, or coverage occurs. Maps provide instant spatial context even when
       the underlying data is aggregated to regions or metros.
     best_for:

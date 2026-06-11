@@ -3,10 +3,10 @@ business_problem: >
   Capital Bikeshare operations teams need to understand peak demand hours and seasonal
   patterns to optimize fleet rebalancing and staffing.
 stakeholders:
-  - Operations — fleet deployment and station rebalancing
-  - Finance — membership vs casual revenue mix
-  - City Planning — infrastructure and lane investments
-  - Executive Leadership — service expansion decisions
+  - Operations - fleet deployment and station rebalancing
+  - Finance - membership vs casual revenue mix
+  - City Planning - infrastructure and lane investments
+  - Executive Leadership - service expansion decisions
 analytics_questions:
   - Which hours see the highest ride volume?
   - How does weekday vs weekend demand differ?

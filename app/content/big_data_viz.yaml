@@ -1,0 +1,84 @@
+intro: |
+  Millions of rows break default scatter plots. These six pitfalls appear when points stack,
+  colors saturate, samples mislead, or scales lie. Each tab shows the broken chart, explains
+  what went wrong, then the fix with runnable Python (aligned with Module 4 Lecture 2).
+
+pitfalls:
+  - id: overplotting
+    title: Overplotting
+    problem: |
+      When many points share the same pixel, later draws cover earlier ones. You cannot tell
+      density from a single blob, and draw order can flip which group appears on top.
+    solution_summary: |
+      Use partial transparency, 2D binning (hexbin / heatmap), or aggregate first in SQL
+      or DuckDB, then plot summaries instead of every raw row.
+    fixes:
+      - Set alpha between 0.1 and 0.4 for scatter plots
+      - Switch to hexbin, hist2d, or Plotly density heatmaps
+      - Bin-summarize in the warehouse before rendering
+
+  - id: oversaturation
+    title: Oversaturation
+    problem: |
+      Even with transparency, dense regions accumulate alpha until they hit fully opaque.
+      The center looks like a solid mass while sparse edges stay faint, hiding true density
+      gradients.
+    solution_summary: |
+      Count points per pixel or bin and map count to color explicitly, instead of stacking
+      thousands of semi-transparent markers.
+    fixes:
+      - Use 2D histograms or kernel density estimates
+      - Normalize bin counts before mapping to color
+      - Prefer Datashader or Plotly density maps at scale
+
+  - id: undersampling
+    title: Undersampling
+    problem: |
+      Plotting a random subset is fast but can drop rare groups, tails, or outliers. A
+      "representative" sample that ignores structure gives a false picture of the full dataset.
+    solution_summary: |
+      Stratify by key dimensions, use reservoir sampling for streams, or aggregate to bins
+      that preserve tails before downsampling for display.
+    fixes:
+      - Stratified samples by category or quantile
+      - Aggregate (COUNT, AVG) per grid cell instead of row sampling
+      - Flag when sample size is below group minimums
+
+  - id: undersaturation
+    title: Undersaturation
+    problem: |
+      Alpha set too low makes every point a ghost. Sparse and dense regions look the same
+      pale wash, so viewers cannot see clusters at all.
+    solution_summary: |
+      Tune alpha to point count, or abandon per-point alpha and show density with bins or
+      sized markers proportional to local count.
+    fixes:
+      - Increase alpha as N decreases; decrease as N grows
+      - Use rasterized scatter in matplotlib for large N
+      - Map bin counts to opacity or color intensity
+
+  - id: underutilized_range
+    title: Underutilized range
+    problem: |
+      Auto-scaled axes that include zero (or wide defaults) flatten meaningful variation.
+      A metric that moves from 99.2 to 100.8 looks flat when the y-axis spans 0 to 120.
+    solution_summary: |
+      Zoom axes to the data range (or sensible business bounds), use symlog/log when spans
+      are wide, and never truncate axes to exaggerate change.
+    fixes:
+      - Set ylim from quantiles or domain knowledge
+      - Use `ax.set_ylim(bottom=...)` or Plotly `range=` on axes
+      - Add reference lines for benchmarks, not zero, when zero is irrelevant
+
+  - id: nonuniform_colormap
+    title: Nonuniform colormapping
+    problem: |
+      Rainbow and jet palettes change hue quickly in some ranges and slowly in others. Equal
+      numeric steps do not look equal, so viewers misread hotspots and miss subtle gradients.
+    solution_summary: |
+      Use perceptually uniform sequential maps (viridis, cividis, Colorcet) and avoid rainbow
+      for continuous data.
+    fixes:
+      - Replace jet/rainbow with viridis, plasma, or cividis
+      - Use Colorcet or matplotlib colormaps designed for accuracy
+      - Add a colorbar with labeled ticks for critical thresholds

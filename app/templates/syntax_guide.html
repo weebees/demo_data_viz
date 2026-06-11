@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Syntax Guide{% endblock %}
+{% block head %}
+<script src="{{ url_for('static', filename='js/plotly.min.js') }}"></script>
+{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <h1>Syntax Guide: Four Plotting Libraries</h1>
+  {% if page.intro %}
+  <p class="lead">{{ page.intro }}</p>
+  {% endif %}
+  <p class="muted small">
+    {{ page.topic_count }} plot elements · Matplotlib · Seaborn · Plotly · ggplot (plotnine)
+  </p>
+</section>
+
+<div class="tabs card sg-tabs">
+  <div class="tab-headers sg-tab-headers">
+    {% for topic in page.topics %}
+    <button
+      type="button"
+      class="tab-btn{% if loop.first %} active{% endif %}"
+      data-tab="{{ topic.id }}"
+    >{{ topic.title }}</button>
+    {% endfor %}
+  </div>
+
+  {% for topic in page.topics %}
+  <div
+    id="tab-{{ topic.id }}"
+    class="tab-panel{% if loop.first %} active{% endif %}"
+    data-topic="{{ topic.id }}"
+  >
+    <section class="sg-copy">
+      <h2>{{ topic.title }}</h2>
+      <p>{{ topic.description | trim }}</p>
+    </section>
+
+    <section class="sg-examples">
+      <h3>Same chart, four libraries</h3>
+      <p class="muted small">Charts use shared sample data. Syntax for this element is below each plot.</p>
+
+      <div class="sg-library-grid">
+        {% for lib in page.libraries %}
+        <article class="sg-library-card" data-lib="{{ lib.id }}">
+          <header class="sg-library-header">
+            <span class="sg-lib-pill sg-lib-{{ lib.id }}">{{ lib.label }}</span>
+          </header>
+
+          {% if lib.id == 'plotly' %}
+          <div id="sg-plot-{{ topic.id }}-plotly" class="sg-plot"></div>
+          {% else %}
+          <img
+            id="sg-img-{{ topic.id }}-{{ lib.id }}"
+            class="sg-plot-img"
+            alt="{{ lib.label }} example for {{ topic.title }}"
+            hidden
+          >
+          {% endif %}
+
+          {% if topic.syntax[lib.id] %}
+          <div class="sg-snippet">
+            <div class="sg-code-header">
+              <span class="cell-label">Syntax</span>
+              <button type="button" class="lg-copy-btn" data-copy-target="sg-code-{{ topic.id }}-{{ lib.id }}">Copy</button>
+            </div>
+            <pre class="lg-code lg-code-compact" id="sg-code-{{ topic.id }}-{{ lib.id }}"><code>{{ topic.syntax[lib.id] | trim | e }}</code></pre>
+          </div>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/syntax_guide.js') }}"></script>
+{% endblock %}

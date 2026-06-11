@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Layout Guides{% endblock %}
+{% block head %}
+<script src="{{ url_for('static', filename='js/plotly.min.js') }}"></script>
+{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <h1>Layout Guides: Visual Hierarchy</h1>
+  {% if page.intro %}
+  <p class="lead">{{ page.intro }}</p>
+  {% endif %}
+  <p class="muted small">{{ page.principle_count }} principles · Module 4 Lecture 2</p>
+</section>
+
+<div class="tabs card lg-tabs">
+  <div class="tab-headers lg-tab-headers">
+    {% for p in page.principles %}
+    <button
+      type="button"
+      class="tab-btn{% if loop.first %} active{% endif %}"
+      data-tab="{{ p.id }}"
+    >{{ p.title }}</button>
+    {% endfor %}
+  </div>
+
+  {% for p in page.principles %}
+  <div id="tab-{{ p.id }}" class="tab-panel{% if loop.first %} active{% endif %}" data-principle="{{ p.id }}">
+    <section class="lg-principle-copy">
+      <h2>What is {{ p.title }}?</h2>
+      <p>{{ p.definition | trim }}</p>
+
+      <h3>Why it matters</h3>
+      <p>{{ p.why_it_matters | trim }}</p>
+
+      <h3>On a dashboard</h3>
+      <p class="lg-tip">{{ p.dashboard_tip | trim }}</p>
+
+      <div class="lg-lists">
+        <div>
+          <span class="cell-label">Do</span>
+          <ul class="lg-do">
+            {% for item in p.dos | default([]) %}
+            <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div>
+          <span class="cell-label">Avoid</span>
+          <ul class="lg-dont">
+            {% for item in p.donts | default([]) %}
+            <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="lg-examples">
+      <h3>Before &amp; after</h3>
+      <p class="muted small">Live charts match the Python snippets below each plot. Run on EC2 and compare.</p>
+
+      <div class="lg-compare">
+        <article class="lg-example-stack">
+          <span class="lg-badge lg-badge-bad">Before</span>
+          <div id="lg-plot-{{ p.id }}-before" class="lg-plot"></div>
+          {% if p.code_before %}
+          <div class="lg-snippet">
+            <div class="lg-code-header">
+              <span class="cell-label">Code</span>
+              <button type="button" class="lg-copy-btn" data-copy-target="code-before-{{ p.id }}">Copy</button>
+            </div>
+            <pre class="lg-code lg-code-compact" id="code-before-{{ p.id }}"><code>{{ p.code_before | e }}</code></pre>
+          </div>
+          {% endif %}
+        </article>
+
+        <article class="lg-example-stack">
+          <span class="lg-badge lg-badge-good">After</span>
+          <div id="lg-plot-{{ p.id }}-after" class="lg-plot"></div>
+          {% if p.code_after %}
+          <div class="lg-snippet">
+            <div class="lg-code-header">
+              <span class="cell-label">Code</span>
+              <button type="button" class="lg-copy-btn" data-copy-target="code-after-{{ p.id }}">Copy</button>
+            </div>
+            <pre class="lg-code lg-code-compact" id="code-after-{{ p.id }}"><code>{{ p.code_after | e }}</code></pre>
+          </div>
+          {% endif %}
+        </article>
+      </div>
+    </section>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/layout_guides.js') }}"></script>
+{% endblock %}

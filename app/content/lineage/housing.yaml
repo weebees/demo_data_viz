@@ -85,7 +85,7 @@ visualizations:
     raw_columns: [Gr Liv Area, SalePrice]
     warehouse_tables: [fact_events]
     warehouse_columns: [metric_2 area, metric_1 price]
-    etl_note: Row-level scatter — one point per sale in fact_events
+    etl_note: Row-level scatter - one point per sale in fact_events
     sample_sql: |
       SELECT metric_2, metric_1 FROM fact_events
       WHERE case_key='housing' LIMIT 400
@@ -105,7 +105,7 @@ visualizations:
     title: Buyer Journey
     chart_type: Sankey Diagram
     raw_tables: [conceptual funnel]
-    raw_columns: [n/a — illustrative]
+    raw_columns: [n/a - illustrative]
     warehouse_tables: [fact_events counts]
     warehouse_columns: [derived funnel in service layer]
     etl_note: Funnel flow aggregated in analytics service layer

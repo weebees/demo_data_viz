@@ -97,7 +97,7 @@ visualizations:
     raw_columns: [n/a geographic]
     warehouse_tables: [dim_location]
     warehouse_columns: [city=National, country=US]
-    etl_note: National grain — map frames analytic scope
+    etl_note: National grain - map frames analytic scope
     sample_sql: |
       SELECT * FROM dim_location WHERE city='National'
 
@@ -105,7 +105,7 @@ visualizations:
     title: Labor Flow
     chart_type: Sankey Diagram
     raw_tables: [conceptual macro model]
-    raw_columns: [n/a — illustrative]
+    raw_columns: [n/a - illustrative]
     warehouse_tables: [fact_events aggregates]
     warehouse_columns: [derived flow weights in service layer]
     etl_note: Flow diagram aggregated in analytics service layer

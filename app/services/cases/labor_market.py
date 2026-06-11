@@ -1,4 +1,4 @@
-"""Labor market pulse — JOLTS + unemployment."""
+"""Labor market pulse - JOLTS + unemployment."""
 import json
 
 import plotly.express as px
@@ -117,7 +117,7 @@ def get_charts(conn, filters: dict) -> list:
     fig.update_layout(title="Openings vs Unemployment Scatter", **CHART_LAYOUT)
     charts.append({
         "id": "scatter_beveridge", "title": "Beveridge Proxy", "type": "Scatter Plot",
-        "rationale": "Each point is a month—correlation shows labor market equilibrium shifts.",
+        "rationale": "Each point is a month - correlation shows labor market equilibrium shifts.",
         "decision": "Brief executives when scatter drifts from historical band.",
         "figure": json.loads(fig_to_json(fig)),
     })
@@ -130,7 +130,7 @@ def get_charts(conn, filters: dict) -> list:
     fig.update_layout(title="National Scope", geo=dict(scope="usa", projection_type="albers usa"), **CHART_LAYOUT)
     charts.append({
         "id": "map_us", "title": "National Scope", "type": "Map",
-        "rationale": "Macro indicators are national—map frames geographic scope of analysis.",
+        "rationale": "Macro indicators are national - map frames geographic scope of analysis.",
         "decision": "Drill to regional data in extended versions of this dashboard.",
         "figure": json.loads(fig_to_json(fig)),
     })

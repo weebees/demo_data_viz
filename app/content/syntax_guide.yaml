@@ -1,0 +1,398 @@
+intro: |
+  The same bar chart can be built four different ways. This guide lines up Matplotlib,
+  Seaborn, Plotly, and the ggplot grammar (plotnine in Python; nearly identical to R ggplot2)
+  so you can translate between libraries when you read course notebooks or build dashboards.
+
+libraries:
+  - id: matplotlib
+    label: Matplotlib
+    short: mpl
+  - id: seaborn
+    label: Seaborn
+    short: sns
+  - id: plotly
+    label: Plotly
+    short: px
+  - id: ggplot
+    label: ggplot (plotnine)
+    short: ggplot
+
+topics:
+  - id: figure_axes
+    title: Figure & axes
+    description: |
+      Every plot starts with a canvas. Matplotlib is explicit about figure and axes objects.
+      Seaborn wraps matplotlib. Plotly uses Figure and layout. ggplot builds layers on a single call.
+    chart: figure_axes
+    syntax:
+      matplotlib: |
+        import matplotlib.pyplot as plt
+
+        fig, ax = plt.subplots(figsize=(6, 4))
+        ax.plot([1, 2, 3], [2, 4, 3], marker="o")
+        ax.set_xlim(0, 4)
+        ax.set_ylim(0, 5)
+        plt.show()
+      seaborn: |
+        import matplotlib.pyplot as plt
+        import seaborn as sns
+
+        sns.set_theme(style="whitegrid")
+        fig, ax = plt.subplots(figsize=(6, 4))
+        sns.lineplot(x=[1, 2, 3], y=[2, 4, 3], marker="o", ax=ax)
+        plt.show()
+      plotly: |
+        import plotly.graph_objects as go
+
+        fig = go.Figure()
+        fig.add_trace(go.Scatter(x=[1, 2, 3], y=[2, 4, 3], mode="lines+markers"))
+        fig.update_layout(height=320, margin=dict(l=48, r=16, t=40, b=40))
+        fig.show()
+      ggplot: |
+        from plotnine import ggplot, aes, geom_line
+        import pandas as pd
+
+        df = pd.DataFrame({"x": [1, 2, 3], "y": [2, 4, 3]})
+        (
+            ggplot(df, aes(x="x", y="y"))
+            + geom_line()
+            + geom_point()
+        )
+
+  - id: bar_chart
+    title: Bar chart
+    description: |
+      Compare categories with bars. Note object-oriented (ax.bar) vs grammar-of-graphics
+      (geom_col / px.bar) vs statistical API (sns.barplot).
+    chart: bar
+    syntax:
+      matplotlib: |
+        import matplotlib.pyplot as plt
+
+        depts = ["Eng", "Sales", "Finance", "HR"]
+        counts = [128, 94, 112, 87]
+
+        fig, ax = plt.subplots()
+        ax.bar(depts, counts, color="#2563eb")
+        ax.set_ylabel("Postings")
+        plt.show()
+      seaborn: |
+        import seaborn as sns
+        import matplotlib.pyplot as plt
+        import pandas as pd
+
+        df = pd.DataFrame({
+            "dept": ["Eng", "Sales", "Finance", "HR"],
+            "count": [128, 94, 112, 87],
+        })
+        sns.barplot(data=df, x="dept", y="count", color="#2563eb")
+        plt.ylabel("Postings")
+        plt.show()
+      plotly: |
+        import plotly.express as px
+        import pandas as pd
+
+        df = pd.DataFrame({
+            "dept": ["Eng", "Sales", "Finance", "HR"],
+            "count": [128, 94, 112, 87],
+        })
+        fig = px.bar(df, x="dept", y="count", color_discrete_sequence=["#2563eb"])
+        fig.update_layout(yaxis_title="Postings", showlegend=False)
+        fig.show()
+      ggplot: |
+        from plotnine import ggplot, aes, geom_col, labs
+        import pandas as pd
+
+        df = pd.DataFrame({
+            "dept": ["Eng", "Sales", "Finance", "HR"],
+            "count": [128, 94, 112, 87],
+        })
+        (
+            ggplot(df, aes(x="dept", y="count"))
+            + geom_col(fill="#2563eb")
+            + labs(y="Postings")
+        )
+
+  - id: line_chart
+    title: Line chart
+    description: |
+      Show change over an ordered dimension (usually time). Lines imply continuity;
+      do not use for unordered categories.
+    chart: line
+    syntax:
+      matplotlib: |
+        import matplotlib.pyplot as plt
+
+        months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"]
+        signups = [40, 52, 48, 61, 55, 70]
+
+        fig, ax = plt.subplots()
+        ax.plot(months, signups, marker="o", color="#2563eb")
+        ax.set_ylabel("Sign-ups")
+        plt.show()
+      seaborn: |
+        import seaborn as sns
+        import matplotlib.pyplot as plt
+        import pandas as pd
+
+        df = pd.DataFrame({
+            "month": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+            "signups": [40, 52, 48, 61, 55, 70],
+        })
+        sns.lineplot(data=df, x="month", y="signups", marker="o", color="#2563eb")
+        plt.ylabel("Sign-ups")
+        plt.show()
+      plotly: |
+        import plotly.express as px
+        import pandas as pd
+
+        df = pd.DataFrame({
+            "month": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+            "signups": [40, 52, 48, 61, 55, 70],
+        })
+        fig = px.line(df, x="month", y="signups", markers=True,
+                      color_discrete_sequence=["#2563eb"])
+        fig.update_layout(yaxis_title="Sign-ups", showlegend=False)
+        fig.show()
+      ggplot: |
+        from plotnine import ggplot, aes, geom_line, geom_point, labs
+        import pandas as pd
+
+        df = pd.DataFrame({
+            "month": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+            "signups": [40, 52, 48, 61, 55, 70],
+        })
+        (
+            ggplot(df, aes(x="month", y="signups", group=1))
+            + geom_line(color="#2563eb")
+            + geom_point(color="#2563eb")
+            + labs(y="Sign-ups")
+        )
+
+  - id: scatter_plot
+    title: Scatter plot
+    description: |
+      Reveal relationship between two numeric variables. Optional color encodes a third
+      categorical dimension.
+    chart: scatter
+    syntax:
+      matplotlib: |
+        import matplotlib.pyplot as plt
+
+        x = [10, 22, 18, 35, 28]
+        y = [88, 112, 95, 142, 118]
+
+        fig, ax = plt.subplots()
+        ax.scatter(x, y, color="#2563eb", s=60)
+        ax.set_xlabel("Years experience")
+        ax.set_ylabel("Salary ($K)")
+        plt.show()
+      seaborn: |
+        import seaborn as sns
+        import matplotlib.pyplot as plt
+        import pandas as pd
+
+        df = pd.DataFrame({
+            "exp": [10, 22, 18, 35, 28],
+            "salary": [88, 112, 95, 142, 118],
+        })
+        sns.scatterplot(data=df, x="exp", y="salary", color="#2563eb", s=60)
+        plt.xlabel("Years experience")
+        plt.ylabel("Salary ($K)")
+        plt.show()
+      plotly: |
+        import plotly.express as px
+        import pandas as pd
+
+        df = pd.DataFrame({
+            "exp": [10, 22, 18, 35, 28],
+            "salary": [88, 112, 95, 142, 118],
+        })
+        fig = px.scatter(df, x="exp", y="salary", color_discrete_sequence=["#2563eb"])
+        fig.update_layout(
+            xaxis_title="Years experience",
+            yaxis_title="Salary ($K)",
+            showlegend=False,
+        )
+        fig.show()
+      ggplot: |
+        from plotnine import ggplot, aes, geom_point, labs
+        import pandas as pd
+
+        df = pd.DataFrame({
+            "exp": [10, 22, 18, 35, 28],
+            "salary": [88, 112, 95, 142, 118],
+        })
+        (
+            ggplot(df, aes(x="exp", y="salary"))
+            + geom_point(color="#2563eb", size=3)
+            + labs(x="Years experience", y="Salary ($K)")
+        )
+
+  - id: title
+    title: Title
+    description: |
+      The title frames interpretation. Keep it neutral and specific; hierarchy belongs
+      in font size and placement, not hype.
+    chart: bar
+    syntax:
+      matplotlib: |
+        ax.set_title("Job postings by department", fontsize=14, fontweight="bold", loc="left")
+      seaborn: |
+        plt.title("Job postings by department", fontsize=14, fontweight="bold", loc="left")
+      plotly: |
+        fig.update_layout(
+            title=dict(
+                text="Job postings by department",
+                font=dict(size=16),
+                x=0,
+                xanchor="left",
+            )
+        )
+      ggplot: |
+        + labs(title="Job postings by department")
+        + theme(plot_title=element_text(size=14, weight="bold", ha="left"))
+
+  - id: axis_labels
+    title: Axis labels & ticks
+    description: |
+      Axis labels decode the visual encoding. Tick formatting controls readability for
+      dates, currency, and large counts.
+    chart: bar
+    syntax:
+      matplotlib: |
+        ax.set_xlabel("Department")
+        ax.set_ylabel("Postings")
+        ax.tick_params(axis="x", rotation=0)
+        ax.yaxis.set_major_formatter("{x:,.0f}")
+      seaborn: |
+        plt.xlabel("Department")
+        plt.ylabel("Postings")
+        plt.xticks(rotation=0)
+      plotly: |
+        fig.update_xaxes(title="Department", tickangle=0)
+        fig.update_yaxes(title="Postings", tickformat=",")
+      ggplot: |
+        + labs(x="Department", y="Postings")
+        + scale_y_continuous(labels=lambda v: f"{v:,.0f}")
+
+  - id: color_grouping
+    title: Color / grouping
+    description: |
+      Map a categorical variable to color to compare groups on the same axes.
+    chart: color_bar
+    syntax:
+      matplotlib: |
+        colors = {"Eng": "#2563eb", "Sales": "#94a3b8", "Finance": "#94a3b8", "HR": "#94a3b8"}
+        ax.bar(depts, counts, color=[colors[d] for d in depts])
+      seaborn: |
+        sns.barplot(data=df, x="dept", y="count", hue="dept", palette="Blues", legend=False)
+      plotly: |
+        fig = px.bar(df, x="dept", y="count", color="dept", color_discrete_sequence=px.colors.sequential.Blues_r)
+      ggplot: |
+        ggplot(df, aes(x="dept", y="count", fill="dept"))
+        + geom_col()
+        + scale_fill_brewer(type="qual", palette="Blues")
+
+  - id: legend
+    title: Legend
+    description: |
+      Legends explain encodings. Prefer direct labels when possible; otherwise control
+      placement so the legend sits near the marks it describes.
+    chart: color_line
+    syntax:
+      matplotlib: |
+        ax.plot(months, eng, label="Engineering", color="#2563eb")
+        ax.plot(months, sales, label="Sales", color="#94a3b8")
+        ax.legend(loc="upper left", frameon=False)
+      seaborn: |
+        sns.lineplot(data=df, x="month", y="signups", hue="dept")
+        plt.legend(title="Department", loc="upper left", frameon=False)
+      plotly: |
+        fig.update_layout(
+            legend=dict(title="Department", orientation="h", yanchor="bottom", y=1.02, x=0)
+        )
+      ggplot: |
+        + labs(fill="Department", color="Department")
+        + theme(legend_position="top")
+
+  - id: facets
+    title: Facets / small multiples
+    description: |
+      Split one chart into panels by category. Keep scales consistent so comparisons
+      remain honest.
+    chart: facet
+    syntax:
+      matplotlib: |
+        fig, axes = plt.subplots(1, 2, figsize=(8, 3), sharey=True)
+        for ax, dept in zip(axes, ["Eng", "Sales"]):
+            subset = df[df["dept"] == dept]
+            ax.plot(subset["month"], subset["signups"], marker="o")
+            ax.set_title(dept)
+      seaborn: |
+        g = sns.FacetGrid(df, col="dept", col_wrap=2, sharey=True, height=3)
+        g.map_dataframe(sns.lineplot, x="month", y="signups", marker="o")
+      plotly: |
+        fig = px.line(df, x="month", y="signups", facet_col="dept", markers=True)
+      ggplot: |
+        ggplot(df, aes(x="month", y="signups", group=1))
+        + geom_line()
+        + geom_point()
+        + facet_wrap("dept")
+
+  - id: theme_grid
+    title: Theme & grid
+    description: |
+      Gridlines and background color are supporting actors. Mute them so data comes forward.
+    chart: line
+    syntax:
+      matplotlib: |
+        ax.grid(True, linestyle="-.", linewidth=0.5, color="#cbd5e1")
+        ax.set_facecolor("#fafafa")
+        for spine in ax.spines.values():
+            spine.set_color("#e2e8f0")
+      seaborn: |
+        sns.set_theme(style="whitegrid")
+        # or: sns.set_style("white") with ax.grid(...)
+      plotly: |
+        fig.update_layout(
+            plot_bgcolor="#fafafa",
+            xaxis=dict(showgrid=True, gridcolor="#e2e8f0"),
+            yaxis=dict(showgrid=True, gridcolor="#e2e8f0"),
+        )
+      ggplot: |
+        + theme_minimal()
+        + theme(
+            panel_grid_major=element_line(color="#e2e8f0"),
+            panel_background=element_rect(fill="#fafafa"),
+        )
+
+  - id: annotations
+    title: Annotations
+    description: |
+      Call out a specific point or region. Arrows and text should touch the data they
+      reference.
+    chart: bar
+    syntax:
+      matplotlib: |
+        ax.annotate(
+            "Peak hiring",
+            xy=(0, 128), xytext=(0.5, 140),
+            arrowprops=dict(arrowstyle="->", color="#2563eb"),
+            fontsize=10,
+        )
+      seaborn: |
+        plt.annotate(
+            "Peak hiring", xy=(0, 128), xytext=(0.5, 140),
+            arrowprops=dict(arrowstyle="->", color="#2563eb"),
+        )
+      plotly: |
+        fig.add_annotation(
+            x="Eng", y=128, text="Peak hiring", showarrow=True,
+            arrowhead=2, ay=-40, font=dict(color="#2563eb"),
+        )
+      ggplot: |
+        + annotate(
+            "text", x="Eng", y=128, label="Peak hiring",
+            ha="left", va="bottom", color="#2563eb",
+        )

@@ -1,0 +1,322 @@
+---
+title: "AD688 Demo Exercise: Parquet + DuckDB Scaffold"
+subtitle: "From columnar storage to SQL-powered charts"
+number-sections: true
+date-modified: today
+date-format: long
+engine: jupyter
+categories: ["DuckDB", "Parquet", "SQL", "Big Data Visualization", "Project Scaffold"]
+execute:
+  echo: true
+  eval: false
+  warning: false
+---
+
+# Overview {.unnumbered}
+
+This exercise lives in the **Cloud Analytics demo app** and gives you a repeatable pattern for your **term project**:
+
+1. Clean and scope raw data.
+2. Save a **Parquet mart** (columnar, compressed, analytics-friendly).
+3. Query with **DuckDB** (in-process SQL — no separate database server).
+4. **Aggregate before you plot** (bin-summarize for large datasets).
+
+The demo Flask app uses SQLite in `data/warehouse/analytics.db`. Parquet + DuckDB is the same idea at project scale: **store once, query many times with SQL**.
+
+::: {.callout-important title="Paths"}
+Render this document from `demo/` or `demo/exercises/`. Course CSVs live in `../data/` relative to `demo/`. Generated Parquet files go to `demo/data/marts/` and are **gitignored**.
+:::
+
+## Learning objectives {.unnumbered}
+
+By the end of this exercise you should be able to:
+
+- Convert a scoped CSV to Parquet and compare file size.
+- Query Parquet directly with DuckDB (`read_parquet`, `GROUP BY`, filters).
+- Build a **chart-ready summary table** in SQL instead of plotting every row.
+- Describe how this workflow supports your project milestone deliverables.
+
+## Prerequisites {.unnumbered}
+
+From the `demo/` folder:
+
+```bash
+python -m venv .venv
+# Windows:  .venv\Scripts\activate
+# macOS/Linux:  source .venv/bin/activate
+pip install -r requirements.txt
+python exercises/build_parquet_mart.py
+```
+
+Optional: run the demo ETL first to see the parallel SQLite pipeline:
+
+```bash
+python etl/build_all.py
+python app.py
+```
+
+Then open the **Big Data Viz** page (`/viz-for-big-data`) — the overplotting fix recommends aggregating in SQL or DuckDB before plotting.
+
+# Part 1 — Setup and paths
+
+```{python}
+#| label: setup-paths
+import sys
+from pathlib import Path
+
+import duckdb
+import pandas as pd
+
+DEMO_ROOT = Path.cwd()
+if not (DEMO_ROOT / "config.py").exists():
+    DEMO_ROOT = DEMO_ROOT.parent
+
+sys.path.insert(0, str(DEMO_ROOT))
+from config import REPO_DATA  # noqa: E402
+
+MARTS_DIR = DEMO_ROOT / "data" / "marts"
+MARTS_DIR.mkdir(parents=True, exist_ok=True)
+
+INSURANCE_CSV = REPO_DATA / "insurance.csv"
+INSURANCE_PARQUET = MARTS_DIR / "insurance.parquet"
+
+print("Demo root:", DEMO_ROOT)
+print("Course data:", REPO_DATA)
+print("Parquet marts:", MARTS_DIR)
+print("Insurance CSV exists:", INSURANCE_CSV.exists())
+```
+
+# Part 2 — CSV to Parquet
+
+Parquet stores data **by column**, which compresses well and lets engines read only the columns a query needs.
+
+## Write the mart
+
+```{python}
+#| label: csv-to-parquet
+if not INSURANCE_CSV.exists():
+    raise FileNotFoundError(f"Missing {INSURANCE_CSV}. Clone the full AD688 repo including data/.")
+
+df_insurance = pd.read_csv(INSURANCE_CSV)
+df_insurance.to_parquet(INSURANCE_PARQUET, index=False)
+
+csv_bytes = INSURANCE_CSV.stat().st_size
+parquet_bytes = INSURANCE_PARQUET.stat().st_size
+
+pd.DataFrame(
+    {
+        "format": ["CSV", "Parquet"],
+        "bytes": [csv_bytes, parquet_bytes],
+        "rows": [len(df_insurance), len(df_insurance)],
+        "columns": [df_insurance.shape[1], df_insurance.shape[1]],
+    }
+)
+```
+
+::: {.callout-note}
+**Your turn (project):** After filtering Lightcast to your NAICS/SIC + career pathway, write `data/marts/job_postings_scoped.parquet` and add it to `.gitignore`. Commit the **script** that rebuilds the file, not the file itself.
+:::
+
+## Inspect schema without loading everything into pandas
+
+```{python}
+#| label: duckdb-describe
+con = duckdb.connect(database=":memory:")
+
+con.sql(f"""
+    DESCRIBE SELECT * FROM read_parquet('{INSURANCE_PARQUET.as_posix()}')
+""").df()
+```
+
+# Part 3 — SQL benchmarks on Parquet
+
+Use DuckDB for KPI tables that feed your Quarto website. Pattern: **one business question → one SQL query → one table or chart**.
+
+## Example: average charges by region and smoker status
+
+```{python}
+#| label: benchmark-smoker-region
+benchmark = con.sql(f"""
+    SELECT
+        region,
+        smoker,
+        COUNT(*) AS n,
+        ROUND(AVG(charges), 2) AS avg_charges,
+        ROUND(MEDIAN(charges), 2) AS median_charges
+    FROM read_parquet('{INSURANCE_PARQUET.as_posix()}')
+    GROUP BY region, smoker
+    ORDER BY region, smoker
+""").df()
+
+benchmark
+```
+
+## Student task A — write your own benchmark query
+
+Replace the placeholder SQL below. Aim for a table that answers a **business question** (e.g., how does BMI relate to charges among non-smokers?).
+
+```{python}
+#| label: student-benchmark-a
+student_benchmark_a = con.sql(f"""
+    -- TODO: Replace with your GROUP BY query.
+    -- Example prompt: avg_charges by sex for children = 0
+    SELECT
+        sex,
+        COUNT(*) AS n,
+        ROUND(AVG(charges), 2) AS avg_charges
+    FROM read_parquet('{INSURANCE_PARQUET.as_posix()}')
+    WHERE children = 0
+    GROUP BY sex
+    ORDER BY avg_charges DESC
+""").df()
+
+student_benchmark_a
+```
+
+# Part 4 — Bin-summarize before plotting
+
+Plotting every row causes **overplotting** (Module 4). Aggregate in DuckDB first, then pass a small summary frame to Plotly or matplotlib.
+
+## Before: raw scatter (hard to read at scale)
+
+```{python}
+#| label: viz-before-scatter
+import plotly.express as px
+
+raw = con.sql(f"""
+    SELECT age, bmi, charges, smoker
+    FROM read_parquet('{INSURANCE_PARQUET.as_posix()}')
+""").df()
+
+fig_before = px.scatter(
+    raw,
+    x="age",
+    y="charges",
+    color="smoker",
+    opacity=0.35,
+    title="Before: every row plotted (overplotting risk)",
+)
+fig_before.show()
+```
+
+## After: 2D bins from DuckDB
+
+```{python}
+#| label: viz-after-bins
+binned = con.sql(f"""
+    SELECT
+        FLOOR(age / 5) * 5 AS age_bin,
+        FLOOR(charges / 5000) * 5000 AS charge_bin,
+        smoker,
+        COUNT(*) AS n
+    FROM read_parquet('{INSURANCE_PARQUET.as_posix()}')
+    GROUP BY age_bin, charge_bin, smoker
+    HAVING n >= 3
+""").df()
+
+fig_after = px.density_heatmap(
+    binned,
+    x="age_bin",
+    y="charge_bin",
+    z="n",
+    facet_col="smoker",
+    title="After: bin-summarize in DuckDB, then plot counts",
+    color_continuous_scale="Viridis",
+)
+fig_after.show()
+```
+
+## Student task B — fix one chart from your project
+
+Document a **before/after** pair on your project site:
+
+1. Name the chart that breaks (slow, overplotted, or misleading).
+2. Write the DuckDB SQL that produces bins or aggregates.
+3. Replace the raw-row chart with the summary chart.
+4. Add a 2–3 sentence caption explaining what changed.
+
+::: {.callout-tip title="Template for your project page"}
+**Scalable visualization workflow**
+
+- **Problem:** [e.g., salary vs. experience scatter with 40k points]
+- **SQL fix:** [paste DuckDB query with `GROUP BY` bins]
+- **Result:** [heatmap / bar chart of counts or averages]
+- **Insight:** [what decision a job seeker can now see]
+:::
+
+# Part 5 — Query multiple files and optional bike-share mart
+
+DuckDB can scan globs and join Parquet files without loading them into memory first.
+
+```{python}
+#| label: multi-file
+bike_parquet = MARTS_DIR / "bike_share_hourly.parquet"
+if bike_parquet.exists():
+    con.sql(f"""
+        SELECT
+            weekday,
+            AVG(cnt) AS avg_trips,
+            MAX(cnt) AS peak_trips
+        FROM read_parquet('{bike_parquet.as_posix()}')
+        GROUP BY weekday
+        ORDER BY weekday
+    """).df()
+else:
+    print("Run: python exercises/build_parquet_mart.py")
+```
+
+## Student task C — project pipeline sketch
+
+Fill in the diagram for **your** scoped Lightcast workflow (no code execution required):
+
+```text
+raw CSV (gitignored)
+    -> clean + filter (NAICS/SIC + career pathway)
+    -> scoped Parquet mart (gitignored)
+    -> DuckDB SQL (benchmarks + chart summaries)
+    -> Quarto pages / final models (Module 5)
+```
+
+# Part 6 — Reusable SQL files (recommended for teams)
+
+Save queries under `sql/` in your project repo so teammates and graders can rerun them.
+
+**Example:** `sql/02_insurance_benchmark.sql`
+
+```sql
+SELECT
+    region,
+    smoker,
+    COUNT(*) AS n,
+    ROUND(AVG(charges), 2) AS avg_charges
+FROM read_parquet('data/marts/insurance.parquet')
+GROUP BY region, smoker
+ORDER BY region, smoker;
+```
+
+Run from Python:
+
+```{python}
+#| label: run-external-sql
+sql_path = DEMO_ROOT / "exercises" / "sql" / "02_insurance_benchmark.sql"
+query = sql_path.read_text(encoding="utf-8")
+con.sql(query.replace("data/marts/insurance.parquet", INSURANCE_PARQUET.as_posix())).df()
+```
+
+# Submission checklist {.unnumbered}
+
+Use this list for your **project** (not only this demo exercise):
+
+- [ ] Scoped Parquet mart with rebuild script committed
+- [ ] At least **three** DuckDB queries tied to product questions
+- [ ] One **before/after** chart using bin-summarize SQL
+- [ ] Short **data architecture** paragraph on your website
+- [ ] Large Parquet/CSV files in `.gitignore`; GitHub Pages still renders
+
+# References {.unnumbered}
+
+- Demo app Big Data Viz: `/viz-for-big-data`
+- Module 4 Lecture 2 (`M04_P2.qmd`) — Parquet, DuckDB, and bin-summarize visualization
+- Module 2 SQL case study — dashboard tiles map to SQL queries
+- [DuckDB Python API](https://duckdb.org/docs/api/python/overview)
+- [Apache Parquet](https://parquet.apache.org/)

@@ -3,7 +3,7 @@ summary: >
   Each Ames sale becomes one fact_events row. Neighborhood maps to dim_location.city
   for bar, treemap, and drill-down charts.
 layers:
-  - name: "Layer 1 — Raw source"
+  - name: "Layer 1 - Raw source"
     description: AmesHousing2.csv
     mermaid: |
       erDiagram
@@ -17,7 +17,7 @@ layers:
               int yr_sold
               int mo_sold
           }
-  - name: "Layer 2 — Analytics warehouse (star schema)"
+  - name: "Layer 2 - Analytics warehouse (star schema)"
     description: analytics.db
     mermaid: |
       erDiagram

@@ -190,7 +190,7 @@ def get_charts(conn, filters: dict) -> list:
     )
     charts.append({
         "id": "map_dc", "title": "Service Area", "type": "Map",
-        "rationale": "Anchor geographic context—even single-city ops benefit from map framing.",
+        "rationale": "Anchor geographic context - even single-city ops benefit from map framing.",
         "decision": "Evaluate station expansion within the DC metro.",
         "figure": json.loads(fig_to_json(fig)),
     })

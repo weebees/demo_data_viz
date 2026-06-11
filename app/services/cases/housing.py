@@ -127,7 +127,7 @@ def get_charts(conn, filters: dict) -> list:
     fig.update_layout(title="Living Area vs Sale Price", **CHART_LAYOUT)
     charts.append({
         "id": "scatter_area", "title": "Area vs Price", "type": "Scatter Plot",
-        "rationale": "Classic hedonic relationship—size explains much of price variance.",
+        "rationale": "Classic hedonic relationship - size explains much of price variance.",
         "decision": "Flag listings above trend line as overpriced.",
         "figure": json.loads(fig_to_json(fig)),
     })

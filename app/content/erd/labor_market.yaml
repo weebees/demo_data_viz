@@ -3,7 +3,7 @@ summary: >
   JOLTS openings and UNRATE unemployment are conformed to monthly grain on
   dim_date. Both metrics live on the same fact_events rows for dual-axis charts.
 layers:
-  - name: "Layer 1 — Raw sources"
+  - name: "Layer 1 - Raw sources"
     description: JTU510000000000000JOL.csv + UNRATE.csv
     mermaid: |
       erDiagram
@@ -26,7 +26,7 @@ layers:
               date observation_date PK
               float UNRATE
           }
-  - name: "Layer 2 — Analytics warehouse (star schema)"
+  - name: "Layer 2 - Analytics warehouse (star schema)"
     description: Unpivoted monthly facts in analytics.db
     mermaid: |
       erDiagram

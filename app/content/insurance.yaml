@@ -3,10 +3,10 @@ business_problem: >
   Actuarial and product teams must explain what drives annual medical charges across
   regions, ages, and smoker segments to set fair premiums.
 stakeholders:
-  - Finance — loss ratios and pricing adequacy
-  - Actuarial — risk segmentation
-  - Marketing — product positioning by region
-  - Executive Leadership — portfolio profitability
+  - Finance - loss ratios and pricing adequacy
+  - Actuarial - risk segmentation
+  - Marketing - product positioning by region
+  - Executive Leadership - portfolio profitability
 analytics_questions:
   - Which regions have the highest average charges?
   - How much premium lift comes from smoking status?

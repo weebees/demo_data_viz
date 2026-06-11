@@ -3,7 +3,7 @@ summary: >
   Hourly trip CSV rows land in fact_events with season as category and ride
   counts in metric columns. dim_date supports daily trend charts.
 layers:
-  - name: "Layer 1 — Raw source"
+  - name: "Layer 1 - Raw source"
     description: capital-bike-sharing-hour.csv (sampled in ETL).
     mermaid: |
       erDiagram
@@ -16,7 +16,7 @@ layers:
               int cnt
               float temp
           }
-  - name: "Layer 2 — Analytics warehouse (star schema)"
+  - name: "Layer 2 - Analytics warehouse (star schema)"
     description: Standard conformed model in analytics.db.
     mermaid: |
       erDiagram

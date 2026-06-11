@@ -1,4 +1,4 @@
-"""Talent Market Intelligence — full dashboard (M02 case study)."""
+"""Talent Market Intelligence - full dashboard (M02 case study)."""
 import calendar
 import json
 from collections import defaultdict
@@ -128,7 +128,7 @@ def get_charts(conn, filters: dict) -> list:
     where, params = _where_clause(filters)
     charts = []
 
-    # Bar — postings by state
+    # Bar - postings by state
     rows = conn.execute(
         f"""
         SELECT l.state_name, COUNT(*) AS cnt
@@ -161,7 +161,7 @@ def get_charts(conn, filters: dict) -> list:
         "figure": json.loads(fig_to_json(fig)),
     })
 
-    # Line — monthly trend (California focus)
+    # Line - monthly trend (California focus)
     rows = conn.execute(
         f"""
         SELECT strftime('%Y-%m', j.posted) AS ym, COUNT(*) AS cnt
@@ -198,7 +198,7 @@ def get_charts(conn, filters: dict) -> list:
         "figure": json.loads(fig_to_json(fig)),
     })
 
-    # Heatmap — remote type x occupation
+    # Heatmap - remote type x occupation
     rows = conn.execute(
         f"""
         SELECT j.remote_type_name, i.occupation_group, COUNT(*) AS cnt
@@ -223,12 +223,12 @@ def get_charts(conn, filters: dict) -> list:
         "id": "heatmap_remote_occ",
         "title": "Remote Type × Occupation",
         "type": "Heatmap",
-        "rationale": "Reveal two-way patterns—where remote hiring concentrates by function.",
+        "rationale": "Reveal two-way patterns - where remote hiring concentrates by function.",
         "decision": "Target remote-friendly roles in high-density cells.",
         "figure": json.loads(fig_to_json(fig)),
     })
 
-    # Map — bubble by city (lat approximated from state centroids for demo)
+    # Map - bubble by city (lat approximated from state centroids for demo)
     state_coords = {
         "California": (36.78, -119.42), "Texas": (31.97, -99.90),
         "New York": (43.0, -75.0), "Washington": (47.75, -120.74),
@@ -280,7 +280,7 @@ def get_charts(conn, filters: dict) -> list:
         "figure": json.loads(fig_to_json(fig)),
     })
 
-    # Sankey — domain → remote → occupation
+    # Sankey - domain → remote → occupation
     rows = conn.execute(
         f"""
         SELECT j.posting_domain, j.remote_type_name, i.occupation_group, COUNT(*) AS cnt
@@ -351,12 +351,12 @@ def get_charts(conn, filters: dict) -> list:
         "id": "sankey_flow",
         "title": "Hiring Flow",
         "type": "Sankey Diagram",
-        "rationale": "Show multi-stage paths—how domains funnel into remote policies and job families.",
+        "rationale": "Show multi-stage paths - how domains funnel into remote policies and job families.",
         "decision": "Streamline domains with low conversion to remote tech roles.",
         "figure": json.loads(fig_to_json(fig)),
     })
 
-    # Scatter — salary vs postings by company
+    # Scatter - salary vs postings by company
     rows = conn.execute(
         f"""
         SELECT c.company_name, COUNT(*) AS cnt, AVG(j.normalized_salary) AS avg_sal
@@ -422,7 +422,7 @@ def get_charts(conn, filters: dict) -> list:
         "figure": json.loads(fig_to_json(fig)),
     })
 
-    # Treemap — postings by company
+    # Treemap - postings by company
     rows = conn.execute(
         f"""
         SELECT c.company_name, COUNT(*) AS cnt
@@ -442,7 +442,7 @@ def get_charts(conn, filters: dict) -> list:
         "id": "treemap_companies",
         "title": "Postings by Company",
         "type": "Treemap",
-        "rationale": "Part-to-whole view of market share—who dominates active hiring.",
+        "rationale": "Part-to-whole view of market share - who dominates active hiring.",
         "decision": "Monitor top competitors expanding share quarter over quarter.",
         "figure": json.loads(fig_to_json(fig)),
     })

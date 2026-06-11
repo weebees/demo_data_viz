@@ -154,7 +154,7 @@
                   <span class="cell-label">Columns</span>
                   <code>{{ viz.raw_columns | join(', ') }}</code>
                 </td>
-                <td class="lineage-etl-note">{{ viz.etl_note | default('—') }}</td>
+                <td class="lineage-etl-note">{{ viz.etl_note | default(' - ') }}</td>
                 <td class="lineage-cell-stack">
                   <span class="cell-label">Tables</span>
                   <code>{{ viz.warehouse_tables | join(', ') }}</code>
@@ -167,7 +167,7 @@
                     <summary>Show SQL</summary>
                     <pre class="sql-block">{{ viz.sample_sql }}</pre>
                   </details>
-                  {% else %}—{% endif %}
+                  {% else %} - {% endif %}
                 </td>
                 <td>
                   <button type="button" class="btn-link view-chart-btn" data-chart-id="{{ viz.chart_id }}">View chart ↑</button>

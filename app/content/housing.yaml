@@ -3,10 +3,10 @@ business_problem: >
   Investors and appraisers need to understand how neighborhood, quality, and living
   area drive sale prices in the Ames housing market.
 stakeholders:
-  - Finance — investment returns and portfolio risk
-  - Operations — renovation ROI prioritization
-  - Real Estate — pricing and listing strategy
-  - Executive Leadership — market entry/exit timing
+  - Finance - investment returns and portfolio risk
+  - Operations - renovation ROI prioritization
+  - Real Estate - pricing and listing strategy
+  - Executive Leadership - market entry/exit timing
 analytics_questions:
   - Which neighborhoods command the highest average prices?
   - Is the market trending up or down over sale months?

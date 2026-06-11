@@ -22,8 +22,8 @@ flowchart LR
 
 ## Application entry
 
-- **`app.py`** — runs the Flask development server.
-- **`app/__init__.py`** — application factory; registers all blueprints.
+- **`app.py`** - runs the Flask development server.
+- **`app/__init__.py`** - application factory; registers all blueprints.
 
 ### Routes
 
@@ -125,10 +125,10 @@ app/content/
 **`config.py`** defines:
 
 - Filesystem paths (`REPO_DATA`, `WAREHOUSE_DB`, `CONTENT_DIR`, …)
-- `CASE_STUDIES` — titles, subtitles, live vs coming-soon status
-- `LIVE_CASE_KEYS` — keys with working dashboards
-- `PIPELINE_STEPS` — pipeline page copy
-- `REGION_MAP` — region normalization for filters
+- `CASE_STUDIES` - titles, subtitles, live vs coming-soon status
+- `LIVE_CASE_KEYS` - keys with working dashboards
+- `PIPELINE_STEPS` - pipeline page copy
+- `REGION_MAP` - region normalization for filters
 
 ## Adding a new live case (outline)
 

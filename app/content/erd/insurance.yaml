@@ -3,7 +3,7 @@ summary: >
   One policy per fact_events row. Region maps to dim_location; smoker status
   stored in department for segmentation charts.
 layers:
-  - name: "Layer 1 — Raw source"
+  - name: "Layer 1 - Raw source"
     description: insurance.csv
     mermaid: |
       erDiagram
@@ -16,7 +16,7 @@ layers:
               text region
               float charges
           }
-  - name: "Layer 2 — Analytics warehouse (star schema)"
+  - name: "Layer 2 - Analytics warehouse (star schema)"
     description: analytics.db
     mermaid: |
       erDiagram

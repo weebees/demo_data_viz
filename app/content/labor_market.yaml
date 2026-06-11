@@ -3,10 +3,10 @@ business_problem: >
   HR and strategy leaders track whether job openings and unemployment are moving
   together or signaling a tightening or loosening labor market.
 stakeholders:
-  - HR — hiring plan calibration
-  - Finance — wage inflation forecasting
-  - Executive Leadership — macro scenario planning
-  - Operations — capacity and outsourcing decisions
+  - HR - hiring plan calibration
+  - Finance - wage inflation forecasting
+  - Executive Leadership - macro scenario planning
+  - Operations - capacity and outsourcing decisions
 analytics_questions:
   - Are job openings rising or falling year over year?
   - How does unemployment trend relative to openings?

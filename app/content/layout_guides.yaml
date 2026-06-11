@@ -1,0 +1,209 @@
+intro: |
+  Visual hierarchy tells viewers what to read first, second, and third. These ten layout
+  principles - drawn from design practice and data-visualization literature (Tufte, Yau,
+  Cleveland) - apply directly to dashboards and charts. Pick a tab to see what each means,
+  why it matters for analytics, a before/after mockup, and runnable Python code.
+
+principles:
+  - id: alignment
+    title: Alignment
+    definition: |
+      Alignment means positioning elements along common edges or center lines so the layout
+      feels structured and intentional. When titles, charts, and KPI cards share the same
+      left margin or baseline, the eye moves smoothly instead of jumping around.
+    why_it_matters: |
+      Misaligned widgets look sloppy and increase cognitive load. Executives scanning a
+      dashboard should not waste effort finding where the next number lives.
+    dashboard_tip: |
+      Use a consistent grid (12-column or CSS grid). Left-align text blocks and right-align
+      numeric columns when comparing figures in a table.
+    dos:
+      - Line up chart titles and filter bars on one vertical edge
+      - Use the same padding inside every card
+      - Align KPI labels to a shared baseline
+    donts:
+      - Nudge charts a few pixels for "visual interest"
+      - Mix center-aligned and left-aligned headers on the same row
+      - Let Plotly default margins differ wildly between panels
+
+  - id: repetition
+    title: Repetition
+    definition: |
+      Repetition reuses the same fonts, colors, icon styles, and card shapes throughout a
+      report. Consistent design elements unify separate charts into one coherent product.
+    why_it_matters: |
+      When every chart uses a different palette or font, viewers treat them as unrelated
+      exports instead of one story. Repetition builds brand and trust.
+    dashboard_tip: |
+      Define a small theme - one primary blue, one accent, two font sizes for titles vs
+      body - and apply it to every case dashboard in your app.
+    dos:
+      - Reuse the same chart template and color scale across tabs
+      - Repeat legend placement (e.g. always top-right)
+      - Keep filter control styling identical on every page
+    donts:
+      - Let each analyst pick their own rainbow palette
+      - Change chart heights randomly row to row
+      - Mix rounded and square card corners without reason
+
+  - id: leading_lines
+    title: Leading Lines
+    definition: |
+      Leading lines are real or implied paths - arrows, trend lines, connector strokes, or
+      even gaze direction - that guide the eye toward the most important insight.
+    why_it_matters: |
+      In dense dashboards, viewers need a visual path. Without it, they may read widgets in
+      random order and miss the headline finding.
+    dashboard_tip: |
+      Use annotations, sparkline connectors, or subtle arrows from a callout to the data
+      point you are discussing in the narrative.
+    dos:
+      - Point annotation text directly at the spike or dip you name
+      - Use diagonal reference lines sparingly to highlight a threshold
+      - Order reading flow top-left → key chart → supporting detail
+    donts:
+      - Add decorative arrows that do not connect to data
+      - Cross leading lines so they fight each other
+      - Rely on color alone when a short arrow would clarify
+
+  - id: rule_of_thirds
+    title: Rule of Thirds
+    definition: |
+      Borrowed from photography: divide the canvas into nine equal parts (two horizontal and
+      two vertical lines). Placing focal points near those intersections creates balance
+      without dead-centered symmetry.
+    why_it_matters: |
+      Centering everything feels static. Offsetting the hero chart or KPI slightly creates
+      tension and draws attention to what matters.
+    dashboard_tip: |
+      Place your primary KPI or headline chart slightly off-center; use the lower third for
+      supporting filters and the upper third for the main message.
+    dos:
+      - Put the key metric near a power point (top-left or top-right third)
+      - Balance heavy charts with whitespace on the opposite side
+      - Toggle grid overlays when designing (see demo)
+    donts:
+      - Stack every element in the exact center
+      - Fill all nine cells equally - hierarchy still matters
+      - Ignore mobile reflow where thirds shift
+
+  - id: perspective
+    title: Perspective & Layering
+    definition: |
+      Perspective uses depth cues - overlap, shadow, size gradation, or z-order - to show
+      what sits in front and what recedes. In flat dashboards, layering achieves a similar
+      effect.
+    why_it_matters: |
+      Flat layouts where every element has equal weight cause visual overload. Background
+      grids and chrome should recede; data should come forward.
+    dashboard_tip: |
+      Treat filters and axes as background layers (lighter, thinner). Pop the data series
+      or selected bar to the foreground with stronger color and stroke.
+    dos:
+      - Use subtle shadows only on interactive or selected cards
+      - Place contextual chrome behind chart marks (z-index / lighter color)
+      - Dim non-selected series in drill-down views
+    donts:
+      - Add 3D effects that distort bar heights
+      - Give borders the same weight as data lines
+      - Stack so many layers that text becomes unreadable
+
+  - id: size_scale
+    title: Size & Scale
+    definition: |
+      Larger elements attract attention first. Use size to encode importance: hero KPIs
+      big, supporting metrics smaller, footnotes smallest.
+    why_it_matters: |
+      If every number is 24px bold, nothing is important. Size is the fastest hierarchy
+      signal after position.
+    dashboard_tip: |
+      One primary metric per row at 2–3× the font size of secondary metrics. Sparklines
+      can stay small; the number they explain should not.
+    dos:
+      - Scale the #1 business question to the largest type on the page
+      - Keep axis tick labels smaller than data labels
+      - Use area or bar length for magnitude, not decoration
+    donts:
+      - Make all KPI tiles identical when one drives the decision
+      - Enlarge logos at the expense of data
+      - Use size randomly without a meaning
+
+  - id: color_contrast
+    title: Color & Contrast
+    definition: |
+      Contrast separates figure from ground. Bright or saturated colors advance; muted grays
+      recede. A single strong "protagonist" color highlights the hero series.
+    why_it_matters: |
+      Default chart styles often give gridlines, axes, and data equal visual weight. Lighten
+      chrome so the data story wins - the core lesson of Module 4 Lecture 2.
+    dashboard_tip: |
+      Gray at #cbd5e1 for grids, near-black for primary data, one accent for the selected
+      category. See the live chart toggle in this tab.
+    dos:
+      - Mute gridlines and axis spines
+      - Highlight one series; gray out the rest for comparison
+      - Test contrast for colorblind-safe palettes
+    donts:
+      - Use rainbow bars for unordered categories
+      - Let background colors compete with data marks
+      - Rely on red/green alone for good vs bad
+
+  - id: typography
+    title: Typographic Hierarchy
+    definition: |
+      Typographic hierarchy varies font size, weight, and style so titles, subtitles, labels,
+      and values are instantly distinguishable.
+    why_it_matters: |
+      Uniform text forces readers to parse every word. Clear levels let them skim: headline
+      → chart title → axis → tick.
+    dashboard_tip: |
+      Nathan Yau suggests monospace for axis ticks, semibold for chart titles, regular for
+      annotations - pick a system and stick to it.
+    dos:
+      - Limit to 3–4 text levels per chart
+      - Use weight (600 vs 400) before adding more font families
+      - Keep annotation italics distinct from data labels
+    donts:
+      - Use more than two font families on one dashboard
+      - Set body text and KPI values to the same size
+      - Uppercase entire paragraphs for emphasis
+
+  - id: spacing
+    title: Spacing & White Space
+    definition: |
+      White space (negative space) is intentional emptiness between elements. It prevents
+      clutter and groups related content by separation.
+    why_it_matters: |
+      Cramped dashboards feel noisy and untrustworthy. Breathing room signals confidence and
+      helps viewers focus on one block at a time.
+    dashboard_tip: |
+      Increase card padding and row gaps before adding another chart. Empty space is not
+      wasted space - it is hierarchy.
+    dos:
+      - Add margin between unrelated chart panels
+      - Use consistent 16–24px gutters in grid layouts
+      - Leave room for axis labels without overlapping titles
+    donts:
+      - Pack seven charts above the fold at any cost
+      - Let axis labels collide with legends
+      - Fill whitespace with decorative icons
+
+  - id: proximity
+    title: Proximity
+    definition: |
+      Proximity groups related items close together and separates unrelated items. Items
+      near each other are perceived as belonging to one unit (Gestalt principle).
+    why_it_matters: |
+      If a legend sits far from its chart, or a KPI is distant from the trend it summarizes,
+      viewers must work to connect them.
+    dashboard_tip: |
+      Place filters directly above the chart they affect. Put the legend inside or beside
+      the plot area (direct labeling is even better).
+    dos:
+      - Cluster KPI + sparkline + delta % in one card
+      - Group filters with their target visualization
+      - Separate unrelated domains (HR vs Sales) with space or dividers
+    donts:
+      - Put the legend in a footer unrelated to any chart
+      - Scatter related metrics across the page
+      - Mix two stories in one card without visual separation

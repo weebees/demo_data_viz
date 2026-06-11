@@ -1,6 +1,6 @@
 # Cloud Analytics Visualization Demo
 
-Offline Flask application for **AD688 Web Analytics** — explore how raw course data flows through ETL and a SQLite warehouse into interactive executive dashboards.
+Offline Flask application for **AD688 Web Analytics** - explore how raw course data flows through ETL and a SQLite warehouse into interactive executive dashboards.
 
 ## Quick start
 
@@ -29,11 +29,14 @@ Open **http://127.0.0.1:5000**. After setup, the app runs fully offline (Plotly 
 
 | Route | Description |
 |-------|-------------|
-| `/` | Home — analytics lifecycle and live case links |
+| `/` | Home - analytics lifecycle and live case links |
 | `/pipeline` | Seven-step cloud analytics workflow |
 | `/cases` | Case study explorer (5 live dashboards) |
-| `/dashboard/<case_key>` | Case dashboard — KPIs, charts, filters, drill-down |
+| `/dashboard/<case_key>` | Case dashboard - KPIs, charts, filters, drill-down |
 | `/chart-guide` | Chart type reference and catalog of all dashboard plots |
+| `/layout-guides` | Visual hierarchy principles with before/after mockups and Python code snippets |
+| `/syntax-guide` | Matplotlib vs Seaborn vs Plotly vs ggplot (plotnine) syntax comparison |
+| `/viz-for-big-data` | Large-data viz pitfalls with before/after charts and code |
 | `/look-at-these-charts` | Common visualization mistakes with fixes |
 | `/visual-literacy` | Anscombe's Quartet and Datasaurus Dozen |
 
@@ -45,10 +48,10 @@ Each live dashboard includes:
 
 - **Filters** and **drill-down** (region → state → city)
 - **Seven chart types** per case (bar, line, heatmap, scatter, map, Sankey, treemap) with rationale captions
-- **Story** — stakeholders, analytics questions, business decisions
-- **Analytics Explain** — data engineering, cloud architecture, visualization purpose
-- **Data Lineage** — raw source → ETL → warehouse mapping and sample SQL per chart
-- **ERD** — entity-relationship diagrams for staging and star-schema layers
+- **Story** - stakeholders, analytics questions, business decisions
+- **Analytics Explain** - data engineering, cloud architecture, visualization purpose
+- **Data Lineage** - raw source → ETL → warehouse mapping and sample SQL per chart
+- **ERD** - entity-relationship diagrams for staging and star-schema layers
 
 Chart data is loaded via `GET /api/<case_key>/dashboard` (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
 
@@ -68,7 +71,8 @@ demo/
 ├── app/
 │   ├── routes/            # Flask blueprints
 │   ├── services/          # KPI/chart logic, content loaders
-│   ├── content/           # YAML — stories, lineage, ERD, chart guide, bad charts
+│   ├── content/           # YAML - stories, lineage, ERD, chart guide, bad charts
+│   │   └── layout_guides/snippets/  # before/after .py examples per principle
 │   ├── templates/
 │   └── static/            # CSS, JS (plotly.min.js, mermaid.min.js from ETL)
 └── data/
@@ -86,10 +90,28 @@ demo/
 | Analytics | `app/services/cases/` |
 | Visualization | Jinja templates + Plotly in the browser |
 
+## Student exercise: Parquet + DuckDB
+
+Scaffold for project work and Module 4 bin-summarize visualization:
+
+| File | Purpose |
+|------|---------|
+| [exercises/duckdb_parquet.qmd](exercises/duckdb_parquet.qmd) | Quarto notebook — CSV → Parquet → DuckDB SQL → chart summaries |
+| [exercises/build_parquet_mart.py](exercises/build_parquet_mart.py) | Build sample marts in `data/marts/` from course CSVs |
+| [exercises/sql/02_insurance_benchmark.sql](exercises/sql/02_insurance_benchmark.sql) | Example SQL file teams can copy into their repos |
+
+```bash
+pip install -r requirements.txt
+python exercises/build_parquet_mart.py
+quarto render exercises/duckdb_parquet.qmd
+```
+
+Generated Parquet files in `data/marts/` are gitignored.
+
 ## Documentation
 
-- **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** — data model, API, content files, request flow
-- **[docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md)** — instructor-only walkthrough (kept out of the app UI)
+- **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** - data model, API, content files, request flow
+- **[docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md)** - instructor-only walkthrough (Module 4 Lecture 2 script + optional dashboard session; kept out of the app UI)
 
 ## Troubleshooting
 

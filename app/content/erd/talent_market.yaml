@@ -4,7 +4,7 @@ summary: >
   star schema (fact_events + dimensions) while dashboards query job_postings
   joins for rich mart logic.
 layers:
-  - name: "Layer 1 — Source / staging (3NF)"
+  - name: "Layer 1 - Source / staging (3NF)"
     description: Loaded from case_study_cloud_analytics.sql into the warehouse.
     mermaid: |
       erDiagram
@@ -40,7 +40,7 @@ layers:
               text posting_domain
               text posted
           }
-  - name: "Layer 2 — Analytics warehouse (star schema)"
+  - name: "Layer 2 - Analytics warehouse (star schema)"
     description: Conformed dimensions shared across all case studies in analytics.db.
     mermaid: |
       erDiagram

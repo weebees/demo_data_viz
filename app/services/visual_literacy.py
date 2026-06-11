@@ -1,4 +1,4 @@
-"""Anscombe's Quartet and Datasaurus Dozen — visual literacy demos."""
+"""Anscombe's Quartet and Datasaurus Dozen - visual literacy demos."""
 import json
 from pathlib import Path
 
@@ -68,7 +68,7 @@ def get_anscombe_payload() -> dict:
         fig.update_yaxes(range=[2, 14], row=row, col=col)
 
     fig.update_layout(
-        title="Anscombe's Quartet — identical summaries, different shapes",
+        title="Anscombe's Quartet - identical summaries, different shapes",
         height=520,
         margin=dict(l=40, r=20, t=60, b=40),
         paper_bgcolor="rgba(0,0,0,0)",
@@ -80,7 +80,7 @@ def get_anscombe_payload() -> dict:
         "stats": stats_rows,
         "message": (
             "All four datasets share nearly the same mean, standard deviation, "
-            "and correlation — but the scatter plots tell very different stories."
+            "and correlation - but the scatter plots tell very different stories."
         ),
     }
 
@@ -118,7 +118,7 @@ def get_datasaurus_payload(dataset: str | None = None) -> dict:
 def _datasaurus_message() -> str:
     return (
         "Each dataset in the Datasaurus Dozen has the same mean, standard deviation, "
-        "and correlation — yet the point clouds form a dinosaur, a star, a circle, and more. "
+        "and correlation - yet the point clouds form a dinosaur, a star, a circle, and more. "
         "Summary tables alone can deceive."
     )
 
@@ -133,7 +133,7 @@ def _single_datasaurus_figure(df: pd.DataFrame, dataset: str) -> go.Figure:
         )
     )
     fig.update_layout(
-        title=f"Datasaurus Dozen — {dataset}",
+        title=f"Datasaurus Dozen - {dataset}",
         height=420,
         margin=dict(l=50, r=20, t=50, b=50),
         xaxis_title="x",
@@ -170,7 +170,7 @@ def _datasaurus_grid_figure(df: pd.DataFrame, datasets: list) -> go.Figure:
         fig.update_yaxes(showticklabels=False, row=r, col=c)
 
     fig.update_layout(
-        title="Datasaurus Dozen — same statistics, different pictures (13 datasets)",
+        title="Datasaurus Dozen - same statistics, different pictures (13 datasets)",
         height=max(720, rows * 180),
         margin=dict(l=30, r=20, t=70, b=30),
         paper_bgcolor="rgba(0,0,0,0)",
